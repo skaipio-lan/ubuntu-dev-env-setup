@@ -70,3 +70,19 @@
     apt_repository_packages: [azure-cli]
   when: development_azure_cli | bool
   tags: [az]
+
+- name: Set up kubectl
+  ansible.builtin.import_role:
+    name: apt_repository
+  vars:
+    apt_repository_name: kubernetes
+    apt_repository_uri: "{{ development_kubectl_repo_url }}"
+    apt_repository_suite: /
+    apt_repository_components: []
+    apt_repository_key_url: "{{ development_kubectl_gpg_url }}"
+    apt_repository_key_refresh: true
+    apt_repository_keyring: "{{ development_kubectl_keyring }}"
+    apt_repository_fingerprints: "{{ development_kubectl_gpg_fingerprints }}"
+    apt_repository_packages: [kubectl]
+  when: development_kubectl | bool
+  tags: [kubectl]

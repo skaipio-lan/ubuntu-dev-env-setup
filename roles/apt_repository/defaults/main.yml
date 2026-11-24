@@ -4,15 +4,24 @@
 #
 #   apt_repository_name          Name of /etc/apt/sources.list.d/<name>.sources
 #   apt_repository_uri           Repository base URL
-#   apt_repository_suite         Suite, for example stable or the release codename
-#   apt_repository_components    List of components, usually [main]
+#   apt_repository_suite         Suite, for example stable or the release codename,
+#                                or a path ending in / for a flat repository
+#   apt_repository_components    List of components, usually [main]; empty for
+#                                a flat repository
 #   apt_repository_keyring       Keyring path, normally under /etc/apt/keyrings
 #   apt_repository_key_url       URL to download the keyring from, or
 #   apt_repository_key_src       a keyring file in this role's files/ directory
+#   apt_repository_key_refresh   Download the key on every run, for vendors that
+#                                extend their key's expiry date in place
 #   apt_repository_fingerprints  Fingerprints the keyring must all contain
 #   apt_repository_packages      Packages to install from the repository
 #   apt_repository_install_recommends  Install recommended packages too
+#
+# When the repository entry changes (for example a new versioned URI), the
+# packages are upgraded to the newest version it offers.
+apt_repository_components: []
 apt_repository_key_url: ""
+apt_repository_key_refresh: false
 apt_repository_key_src: ""
 apt_repository_install_recommends: false
 
