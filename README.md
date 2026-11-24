@@ -115,7 +115,7 @@ The `development` role installs [rustup](https://rustup.rs) for your user when `
 - `~/.zshrc` sources `~/.cargo/env`, which puts `~/.cargo/bin` on `PATH`. That directory holds rustup, cargo, rustc, and anything installed with `cargo install`. Open a new terminal, or rerun with `--tags shell`, after the first install.
 - The role installs `build-essential` (rustc needs the system linker), `pkg-config`, and `libssl-dev`, which crates such as `openssl-sys` need.
 
-### GitHub CLI and Azure CLI
+### GitHub CLI, Azure CLI, and kubectl
 
 The `development` role installs these CLIs from their vendors' official APT repositories, so APT updates them with the rest of the system:
 
@@ -123,10 +123,15 @@ The `development` role installs these CLIs from their vendors' official APT repo
 | --- | --- | --- | --- | --- |
 | `gh` | `gh` | `development_github_cli` | `gh` | [cli.github.com](https://github.com/cli/cli/blob/trunk/docs/install_linux.md), suite `stable` |
 | `az` | `azure-cli` | `development_azure_cli` | `az` | [packages.microsoft.com](https://learn.microsoft.com/cli/azure/install-azure-cli-linux), suite for the running Ubuntu release |
+| `kubectl` | `kubectl` | `development_kubectl` | `kubectl` | [pkgs.k8s.io](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/), one repository per Kubernetes minor release |
 
-Both use the `apt_repository` helper role (see [Third-party APT repositories](#third-party-apt-repositories)). Each keyring in `/etc/apt/keyrings` must contain every fingerprint listed in `development_*_gpg_fingerprints`, or the run stops. When a vendor rotates its keys, delete the keyring, update the fingerprint list from the vendor's install page, and rerun with the tool's tag.
+All three use the `apt_repository` helper role (see [Third-party APT repositories](#third-party-apt-repositories)). Each keyring in `/etc/apt/keyrings` must contain every fingerprint listed in `development_*_gpg_fingerprints`, or the run stops. When a vendor rotates its keys, delete the keyring, update the fingerprint list from the vendor's install page, and rerun with the tool's tag.
 
 Sign in once with `gh auth login` and `az login`; the role does not handle credentials.
+
+kubectl comes from the Kubernetes repository for the minor release in `development_kubectl_version` (`v1.37`). APT installs patch releases of that minor. kubectl supports clusters up to one minor version older or newer, so to move to another minor release, change the variable and rerun with `--tags kubectl`; the repository entry is updated and kubectl is upgraded. The Kubernetes project extends its signing key's expiry date instead of replacing the key, so the role downloads the key on every run and replaces the keyring only when the fingerprint still matches. Cluster credentials in `~/.kube/config` are never managed by this repository.
+
+The Oh My Zsh `kubectl` plugin is enabled in the `shell` role's default plugin list. It adds kubectl completion and aliases such as `k`, `kgp` (`kubectl get pods`), and `kaf` (`kubectl apply -f`), and does nothing when kubectl is not installed. Rerun with `--tags shell` to apply it.
 
 gh extensions listed in `development_github_cli_extensions` are installed for your user, in `~/.local/share/gh/extensions`, when missing. By default this is [`github/gh-stack`](https://github.com/github/gh-stack), which adds `gh stack` for stacked pull requests. Installing does not need `gh auth login`. Ansible does not update extensions; run `gh extension upgrade --all`. Removing an entry from the list does not uninstall it; run `gh extension remove <name>`.
 
@@ -218,7 +223,7 @@ Log in to the command-line tools by running `claude` or `codex`, and to the desk
 
 ## Third-party APT repositories
 
-`roles/apt_repository` is a helper role, not listed in `playbook.yml`. Other roles import it to add a signed vendor repository and install packages from it. It downloads or copies the keyring into `/etc/apt/keyrings`, stops unless the keyring contains every pinned fingerprint, writes `/etc/apt/sources.list.d/<name>.sources`, and installs the packages. Its variables are documented in `roles/apt_repository/defaults/main.yml`. A keyring that fails the check is left in place so later runs keep failing until you inspect and remove it.
+`roles/apt_repository` is a helper role, not listed in `playbook.yml`. Other roles import it to add a signed vendor repository and install packages from it. It downloads or copies the keyring into `/etc/apt/keyrings`, stops unless the keyring contains every pinned fingerprint, supports flat repositories (a suite ending in `/` and no components), writes `/etc/apt/sources.list.d/<name>.sources`, and installs the packages. Its variables are documented in `roles/apt_repository/defaults/main.yml`. A keyring that fails the check is left in place so later runs keep failing until you inspect and remove it. With `apt_repository_key_refresh`, the key is instead downloaded on every run to a staging file next to the keyring and copied over it only after its fingerprints pass. When the repository entry changes, for example to a new versioned URI, its packages are upgraded to the newest version it offers.
 
 ## Inventory an existing machine
 

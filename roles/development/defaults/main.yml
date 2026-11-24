@@ -9,6 +9,7 @@ development_node: true
 development_rust: true
 development_github_cli: true
 development_azure_cli: true
+development_kubectl: true
 development_neovim: true
 
 # Neovim from the Ubuntu archive (universe), installed system-wide in
@@ -116,3 +117,17 @@ development_azure_cli_gpg_url: https://packages.microsoft.com/keys/microsoft.asc
 development_azure_cli_gpg_fingerprints:
   - BC528686B50D79E339D3721CEB3E94ADBE1229CF
 development_azure_cli_keyring: /etc/apt/keyrings/microsoft.asc
+
+# kubectl from the Kubernetes project's APT repository
+# (https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/). There is
+# one repository per minor release; kubectl works with clusters up to one
+# minor version older or newer. APT installs patch releases of this minor;
+# to move to a new minor, change the version and rerun with --tags kubectl.
+development_kubectl_version: v1.37
+development_kubectl_repo_url: "https://pkgs.k8s.io/core:/stable:/{{ development_kubectl_version }}/deb/"
+development_kubectl_gpg_url: "{{ development_kubectl_repo_url }}Release.key"
+# The key's expiry date is extended in place, so it is downloaded again on
+# every run; the fingerprint must still match.
+development_kubectl_gpg_fingerprints:
+  - DE15B14486CD377B9E876E1A234654DA9A296436
+development_kubectl_keyring: /etc/apt/keyrings/kubernetes-apt-keyring.asc

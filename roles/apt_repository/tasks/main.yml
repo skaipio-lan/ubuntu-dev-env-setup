@@ -17,7 +17,49 @@
     dest: "{{ apt_repository_keyring }}"
     mode: "0644"
     force: false
-  when: apt_repository_key_url | length > 0
+  when: apt_repository_key_url | length > 0 and not apt_repository_key_refresh | bool
+
+# With apt_repository_key_refresh, the key is downloaded on every run to a
+# staging file that APT never reads, and copied over the keyring only after
+# its fingerprints check out. A bad download cannot replace a good keyring.
+- name: "Refresh the signing key: {{ apt_repository_name }}"
+  when: apt_repository_key_url | length > 0 and apt_repository_key_refresh | bool
+  block:
+    - name: "Download the current signing key: {{ apt_repository_name }}"
+      become: true
+      ansible.builtin.get_url:
+        url: "{{ apt_repository_key_url }}"
+        dest: "{{ apt_repository_keyring }}.download"
+        mode: "0644"
+        force: true
+
+    - name: "Read the downloaded key fingerprints: {{ apt_repository_name }}"
+      ansible.builtin.command:
+        argv: [gpg, --show-keys, --with-colons, "{{ apt_repository_keyring }}.download"]
+      register: apt_repository_new_key
+      changed_when: false
+      check_mode: false
+      failed_when: false
+
+    - name: "Verify the downloaded key fingerprints: {{ apt_repository_name }}"
+      ansible.builtin.assert:
+        that: apt_repository_fingerprints | reject('in', apt_repository_new_key.stdout) | list | length == 0
+        fail_msg: >-
+          The key downloaded from {{ apt_repository_key_url }} does not contain all of
+          {{ apt_repository_fingerprints | join(', ') }}. {{ apt_repository_keyring }} was not changed.
+        quiet: true
+      when: apt_repository_new_key.rc == 0 or not ansible_check_mode
+
+    - name: "Ensure the keyring matches the downloaded key: {{ apt_repository_name }}"
+      become: true
+      ansible.builtin.copy:
+        src: "{{ apt_repository_keyring }}.download"
+        dest: "{{ apt_repository_keyring }}"
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0644"
+      when: apt_repository_new_key.rc == 0
 
 - name: "Ensure the signing keyring is copied: {{ apt_repository_name }}"
   become: true
@@ -55,7 +97,8 @@
     types: [deb]
     uris: ["{{ apt_repository_uri }}"]
     suites: ["{{ apt_repository_suite }}"]
-    components: "{{ apt_repository_components }}"
+    # A flat repository (suite ending in /) must have no Components field.
+    components: "{{ apt_repository_components if apt_repository_components | length > 0 else omit }}"
     architectures: ["{{ apt_repository_arch_map[ansible_facts.architecture] }}"]
     signed_by: "{{ apt_repository_keyring }}"
   register: apt_repository_result
@@ -67,12 +110,14 @@
   when: apt_repository_result is changed and not ansible_check_mode
 
 # In check mode on a first run the repository is not really added, so APT
-# cannot see the packages yet.
+# cannot see the packages yet. When the repository entry changed, the
+# packages are brought to its newest version; otherwise APT's normal
+# upgrades keep them current.
 - name: "Ensure packages are installed: {{ apt_repository_name }}"
   become: true
   ansible.builtin.apt:
     name: "{{ apt_repository_packages }}"
-    state: present
+    state: "{{ 'latest' if apt_repository_result is changed else 'present' }}"
     install_recommends: "{{ apt_repository_install_recommends | bool }}"
     fail_on_autoremove: true
   when: not (apt_repository_result is changed and ansible_check_mode)
