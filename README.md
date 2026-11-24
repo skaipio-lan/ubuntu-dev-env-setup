@@ -146,6 +146,7 @@ The `applications` role (`install_applications`, tag `applications`) installs de
 | Zed | `applications_zed` | `zed` | Official stable tarball from zed.dev |
 | Ferdium | `applications_ferdium` | `ferdium` | Official `.deb` from GitHub releases, pinned and checksum-verified |
 | Ghostty | `applications_ghostty` | `ghostty` | Ubuntu archive (universe), updated by APT |
+| KeePassXC | `applications_keepassxc` | `keepassxc` | Ubuntu archive (universe), updated by APT |
 
 **Zed** is installed the same way as Zed's official install script: unpacked into `~/.local/zed.app`, with a `zed` command in `~/.local/bin` and a desktop entry in `~/.local/share/applications`. Ansible downloads it only when it is missing; after that Zed updates itself. An existing install made with the official script is adopted as is. The download is verified by HTTPS only, the same as the official script.
 
@@ -165,6 +166,8 @@ Zed settings are managed in `~/.config/zed/settings.json`. Rerun with `--tags ze
 - Ghostty is registered and selected as the system-wide `x-terminal-emulator` alternative, used by older applications and Debian tools. Run `sudo update-alternatives --config x-terminal-emulator` to pick another.
 
 Set `applications_ghostty_default: false` to install Ghostty without changing the default; the role then leaves both settings as they are.
+
+**KeePassXC** opens KeePass (`.kdbx`) password databases. The role installs `keepassxc-full`, which includes browser integration, the SSH agent, and the other network features. Set `applications_keepassxc_package: keepassxc-minimal` to leave those out; the two packages conflict, so APT replaces one with the other. The role installs only the application; it never manages databases, key files, or master passwords. Browser integration is turned on in KeePassXC's settings and needs the KeePassXC-Browser extension in each browser.
 
 **Ferdium** is installed from the official `.deb` on GitHub, pinned to `applications_ferdium_version` and verified against `applications_ferdium_sha256` in `roles/applications/defaults/main.yml`. The download goes to a temporary directory and is deleted after installation. It does not update itself, and Ferdium shows untrusted web content, so keep it current:
 

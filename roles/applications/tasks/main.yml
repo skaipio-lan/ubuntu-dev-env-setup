@@ -13,3 +13,8 @@
   ansible.builtin.import_tasks: ghostty.yml
   when: applications_ghostty | bool
   tags: [ghostty]
+
+- name: Install KeePassXC
+  ansible.builtin.import_tasks: keepassxc.yml
+  when: applications_keepassxc | bool
+  tags: [keepassxc]

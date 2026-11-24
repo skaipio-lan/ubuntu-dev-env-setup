@@ -3,6 +3,7 @@
 applications_zed: true
 applications_ferdium: true
 applications_ghostty: true
+applications_keepassxc: true
 
 # Zed is installed the same way as the official install script
 # (https://zed.dev/install.sh): the stable tarball is unpacked into
@@ -64,3 +65,8 @@ applications_ferdium_deb_url: >-
 # GNOME (through xdg-terminal-exec) and the x-terminal-emulator alternative.
 applications_ghostty_default: true
 applications_ghostty_desktop_id: com.mitchellh.ghostty.desktop
+
+# KeePassXC from the Ubuntu archive (universe), updated by APT.
+# keepassxc-full includes browser integration, the SSH agent, and other
+# network features; keepassxc-minimal leaves them out.
+applications_keepassxc_package: keepassxc-full

@@ -1,0 +1,10 @@
+---
+- name: Ensure KeePassXC is installed
+  become: true
+  ansible.builtin.apt:
+    name: "{{ applications_keepassxc_package }}"
+    state: present
+    install_recommends: false
+    fail_on_autoremove: true
+    update_cache: true
+    cache_valid_time: 3600
