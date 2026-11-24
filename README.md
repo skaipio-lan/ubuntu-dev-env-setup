@@ -105,6 +105,16 @@ The `development` role also installs [pyenv](https://github.com/pyenv/pyenv) and
 - To update pyenv or nvm themselves, bump the release tag variable and rerun with `--tags python` or `--tags node`.
 - The shell integration lines are in the `~/.zshrc` template of the `shell` role, not added by the tools' own installers. They do nothing when a tool is absent. Rerun with `--tags shell` after changing them.
 
+### Rust (rustup)
+
+The `development` role installs [rustup](https://rustup.rs) for your user when `development_rust` is true (tag `rust`), with `RUSTUP_HOME` in `~/.rustup` and `CARGO_HOME` in `~/.cargo`.
+
+- When rustup is missing, the official `rustup-init` binary is downloaded from static.rust-lang.org, checked against its published SHA-256, run with `--no-modify-path`, and deleted. It installs the `development_rust_toolchain` toolchain (`stable`) with the `default` profile (rustc, cargo, rustfmt, clippy, and docs) and the components in `development_rust_components` (`rust-analyzer` and `rust-src`).
+- On later runs the role installs the toolchain or components if they are missing and makes the configured toolchain rustup's default. It does not update anything; run `rustup update` for new Rust releases. rustup also updates itself.
+- An existing rustup in `~/.cargo` is adopted as is.
+- `~/.zshrc` sources `~/.cargo/env`, which puts `~/.cargo/bin` on `PATH`. That directory holds rustup, cargo, rustc, and anything installed with `cargo install`. Open a new terminal, or rerun with `--tags shell`, after the first install.
+- The role installs `build-essential` (rustc needs the system linker), `pkg-config`, and `libssl-dev`, which crates such as `openssl-sys` need.
+
 ### GitHub CLI and Azure CLI
 
 The `development` role installs these CLIs from their vendors' official APT repositories, so APT updates them with the rest of the system:

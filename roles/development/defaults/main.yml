@@ -6,6 +6,7 @@ development_packages:
 # Per-tool switches. Each tool has its own tag as well.
 development_python: true
 development_node: true
+development_rust: true
 development_github_cli: true
 development_azure_cli: true
 development_neovim: true
@@ -64,6 +65,30 @@ development_nvm_dir: "{{ ansible_facts.user_dir }}/.nvm"
 # A major version or nvm alias. Installed when no matching version is, and
 # set as nvm's default. Run `nvm install 26` to pick up newer releases.
 development_node_version: "26"
+
+# Rust through rustup (https://rustup.rs), installed for this user with the
+# official rustup-init when rustup is missing. rustup then updates itself
+# and the toolchains: run `rustup update`.
+development_rustup_home: "{{ ansible_facts.user_dir }}/.rustup"
+development_cargo_home: "{{ ansible_facts.user_dir }}/.cargo"
+development_rustup_init_url: "https://static.rust-lang.org/rustup/dist/{{ ansible_facts.architecture }}-unknown-linux-gnu/rustup-init"
+# A channel (stable, beta, nightly) or a version such as 1.93.1. Installed
+# when missing and set as rustup's default.
+development_rust_toolchain: stable
+# rustup profile for a newly installed toolchain; "default" includes
+# rustc, cargo, rust-std, rust-docs, rustfmt, and clippy.
+development_rust_profile: default
+# Extra components, added when missing. rust-analyzer needs rust-src to
+# understand the standard library.
+development_rust_components:
+  - rust-analyzer
+  - rust-src
+# rustc links with the system C toolchain. pkg-config and libssl-dev are
+# needed by common crates such as openssl-sys.
+development_rust_build_packages:
+  - build-essential
+  - pkg-config
+  - libssl-dev
 
 # GitHub CLI (gh) from GitHub's official APT repository
 # (https://github.com/cli/cli/blob/trunk/docs/install_linux.md). The keyring
