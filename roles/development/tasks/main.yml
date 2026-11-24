@@ -24,6 +24,11 @@
   when: development_node | bool
   tags: [node]
 
+- name: Set up Rust with rustup
+  ansible.builtin.import_tasks: rust.yml
+  when: development_rust | bool
+  tags: [rust]
+
 - name: Set up the GitHub CLI
   ansible.builtin.import_role:
     name: apt_repository

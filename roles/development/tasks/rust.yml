@@ -1,0 +1,138 @@
+---
+- name: Ensure Rust build dependencies are installed
+  become: true
+  ansible.builtin.apt:
+    name: "{{ development_rust_build_packages }}"
+    state: present
+    install_recommends: false
+    fail_on_autoremove: true
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Check whether rustup is installed
+  ansible.builtin.stat:
+    path: "{{ development_cargo_home }}/bin/rustup"
+  register: development_rustup_installed
+
+- name: Note that rustup would be installed
+  ansible.builtin.debug:
+    msg: >-
+      rustup would be installed with the {{ development_rust_toolchain }}
+      toolchain from {{ development_rustup_init_url }}.
+  when: not development_rustup_installed.stat.exists and ansible_check_mode
+
+# Shell integration lives in the shell role's ~/.zshrc template, so
+# rustup-init runs with --no-modify-path and does not edit startup files.
+- name: Install rustup and the Rust toolchain
+  when: not development_rustup_installed.stat.exists and not ansible_check_mode
+  block:
+    - name: Create a temporary directory for rustup-init
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: rustup
+      register: development_rustup_tmp
+
+    # The checksum comes from the same server, so this guards against
+    # corrupt downloads; authenticity rests on HTTPS, like the official
+    # sh.rustup.rs script.
+    - name: Download rustup-init
+      ansible.builtin.get_url:
+        url: "{{ development_rustup_init_url }}"
+        dest: "{{ development_rustup_tmp.path }}/rustup-init"
+        checksum: "sha256:{{ development_rustup_init_url }}.sha256"
+        mode: "0755"
+
+    - name: Run rustup-init
+      ansible.builtin.command:
+        argv: >-
+          {{ [development_rustup_tmp.path ~ '/rustup-init', '-y', '--no-modify-path',
+              '--default-toolchain', development_rust_toolchain,
+              '--profile', development_rust_profile]
+             + (['--component', development_rust_components | join(',')]
+                if development_rust_components | length > 0 else []) }}
+        creates: "{{ development_cargo_home }}/bin/rustup"
+      environment:
+        RUSTUP_HOME: "{{ development_rustup_home }}"
+        CARGO_HOME: "{{ development_cargo_home }}"
+
+  always:
+    - name: Remove rustup-init
+      ansible.builtin.file:
+        path: "{{ development_rustup_tmp.path }}"
+        state: absent
+      when: development_rustup_tmp.path is defined
+
+# On later runs, keep the configured toolchain, components, and default in
+# place. Updates are left to `rustup update`.
+- name: Keep the configured Rust toolchain in place
+  when: development_rustup_installed.stat.exists
+  environment:
+    RUSTUP_HOME: "{{ development_rustup_home }}"
+    CARGO_HOME: "{{ development_cargo_home }}"
+  block:
+    - name: List installed Rust toolchains
+      ansible.builtin.command:
+        argv: ["{{ development_cargo_home }}/bin/rustup", toolchain, list]
+      register: development_rust_toolchains
+      changed_when: false
+      check_mode: false
+
+    - name: Install the configured Rust toolchain
+      ansible.builtin.command:
+        argv:
+          - "{{ development_cargo_home }}/bin/rustup"
+          - toolchain
+          - install
+          - "{{ development_rust_toolchain }}"
+          - --profile
+          - "{{ development_rust_profile }}"
+      when: >-
+        development_rust_toolchains.stdout_lines
+        | select('match', (development_rust_toolchain | regex_escape) ~ '(-|\s|$)')
+        | length == 0
+      changed_when: true
+
+    - name: List installed Rust components
+      ansible.builtin.command:
+        argv:
+          - "{{ development_cargo_home }}/bin/rustup"
+          - component
+          - list
+          - --installed
+          - --toolchain
+          - "{{ development_rust_toolchain }}"
+      register: development_rust_installed_components
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    # Installed component names carry the target triple, for example
+    # rust-src or rust-analyzer-x86_64-unknown-linux-gnu.
+    - name: Install missing Rust components
+      ansible.builtin.command:
+        argv: >-
+          {{ [development_cargo_home ~ '/bin/rustup', 'component', 'add',
+              '--toolchain', development_rust_toolchain] + development_rust_missing_components }}
+      vars:
+        development_rust_missing_components: >-
+          {{ development_rust_components
+             | reject('in', development_rust_installed_components.stdout_lines
+                            | map('regex_replace', '-(x86_64|aarch64)-unknown-linux-gnu$', '')
+                            | list)
+             | list }}
+      when: development_rust_missing_components | length > 0
+      changed_when: true
+
+    - name: Read the default Rust toolchain
+      ansible.builtin.command:
+        argv: ["{{ development_cargo_home }}/bin/rustup", default]
+      register: development_rust_default
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Set the default Rust toolchain
+      ansible.builtin.command:
+        argv: ["{{ development_cargo_home }}/bin/rustup", default, "{{ development_rust_toolchain }}"]
+      when: development_rust_default.stdout is not match((development_rust_toolchain | regex_escape) ~ '(-|\s|$)')
+      changed_when: true
