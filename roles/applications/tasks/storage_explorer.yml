@@ -1,0 +1,48 @@
+---
+# Microsoft's recommended install on Linux: the Snap Store package
+# (https://learn.microsoft.com/azure/storage/storage-explorer/vs-azure-tools-storage-manage-with-storage-explorer).
+# It brings its own dependencies, including .NET, and snapd keeps it updated.
+- name: Ensure snapd is installed
+  become: true
+  ansible.builtin.apt:
+    name: snapd
+    state: present
+    install_recommends: false
+    fail_on_autoremove: true
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Ensure Azure Storage Explorer is installed
+  become: true
+  community.general.snap:
+    name: storage-explorer
+    channel: "{{ applications_storage_explorer_channel }}"
+    state: present
+  register: applications_storage_explorer_install
+
+# Storage Explorer keeps sign-ins in the desktop keyring, which the strictly
+# confined snap can reach only through this interface. It is not connected
+# automatically.
+- name: Read the Storage Explorer snap connections
+  ansible.builtin.command:
+    argv: [snap, connections, storage-explorer]
+  register: applications_storage_explorer_connections
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Connect Storage Explorer to the password manager service
+  become: true
+  ansible.builtin.command:
+    argv:
+      - snap
+      - connect
+      - storage-explorer:password-manager-service
+      - :password-manager-service
+  when:
+    - not (ansible_check_mode and applications_storage_explorer_install is changed)
+    - >-
+      applications_storage_explorer_connections.stdout_lines
+      | select('search', '\sstorage-explorer:password-manager-service\s+:password-manager-service(\s|$)')
+      | length == 0
+  changed_when: true

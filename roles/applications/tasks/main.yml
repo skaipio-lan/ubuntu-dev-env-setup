@@ -19,6 +19,11 @@
   when: applications_keepassxc | bool
   tags: [keepassxc]
 
+- name: Install Azure Storage Explorer
+  ansible.builtin.import_tasks: storage_explorer.yml
+  when: applications_storage_explorer | bool
+  tags: [storage-explorer]
+
 # The package's install script would add its own repository entry
 # (beekeeper-studio-app.list) and key with apt-key, but Ubuntu 26.04 has
 # no apt-key, so this entry is the only one. Do not name it
