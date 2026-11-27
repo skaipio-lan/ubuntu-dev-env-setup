@@ -4,6 +4,7 @@ applications_zed: true
 applications_ferdium: true
 applications_ghostty: true
 applications_keepassxc: true
+applications_beekeeper_studio: true
 
 # Zed is installed the same way as the official install script
 # (https://zed.dev/install.sh): the stable tarball is unpacked into
@@ -70,3 +71,13 @@ applications_ghostty_desktop_id: com.mitchellh.ghostty.desktop
 # keepassxc-full includes browser integration, the SSH agent, and other
 # network features; keepassxc-minimal leaves them out.
 applications_keepassxc_package: keepassxc-full
+
+# Beekeeper Studio (Community Edition) from its official APT repository
+# (https://docs.beekeeperstudio.io/installation/linux/), updated by APT.
+# The vendor does not publish the key fingerprint; this is the fingerprint
+# the key had when it was added here (key created 2021-02-11, no expiry).
+applications_beekeeper_studio_repo_url: https://deb.beekeeperstudio.io
+applications_beekeeper_studio_gpg_url: https://deb.beekeeperstudio.io/beekeeper.key
+applications_beekeeper_studio_gpg_fingerprints:
+  - BC1CD0DD651A3C0E382FC894E0DF9378AD1B460B
+applications_beekeeper_studio_keyring: /etc/apt/keyrings/beekeeper-studio.asc

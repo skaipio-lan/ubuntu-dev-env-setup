@@ -18,3 +18,22 @@
   ansible.builtin.import_tasks: keepassxc.yml
   when: applications_keepassxc | bool
   tags: [keepassxc]
+
+# The package's install script would add its own repository entry
+# (beekeeper-studio-app.list) and key with apt-key, but Ubuntu 26.04 has
+# no apt-key, so this entry is the only one. Do not name it
+# beekeeper-studio-app: the script then skips creating /usr/bin/beekeeper-studio.
+- name: Install Beekeeper Studio
+  ansible.builtin.import_role:
+    name: apt_repository
+  vars:
+    apt_repository_name: beekeeper-studio
+    apt_repository_uri: "{{ applications_beekeeper_studio_repo_url }}"
+    apt_repository_suite: stable
+    apt_repository_components: [main]
+    apt_repository_key_url: "{{ applications_beekeeper_studio_gpg_url }}"
+    apt_repository_keyring: "{{ applications_beekeeper_studio_keyring }}"
+    apt_repository_fingerprints: "{{ applications_beekeeper_studio_gpg_fingerprints }}"
+    apt_repository_packages: [beekeeper-studio]
+  when: applications_beekeeper_studio | bool
+  tags: [beekeeper-studio]
