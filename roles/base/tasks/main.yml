@@ -8,3 +8,17 @@
     fail_on_autoremove: true
     update_cache: true
     cache_valid_time: 3600
+
+- name: Ensure kernel settings are configured
+  become: true
+  ansible.builtin.copy:
+    content: |
+      # Managed by ubuntu-dev-env-setup (base role). Local edits are overwritten.
+      {% for name, value in base_sysctl.items() %}
+      {{ name }} = {{ value }}
+      {% endfor %}
+    dest: "{{ base_sysctl_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Apply kernel settings

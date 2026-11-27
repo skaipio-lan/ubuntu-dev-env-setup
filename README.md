@@ -43,6 +43,8 @@ base_packages:
 
 Removing a package from this list leaves installed copies in place. Use Ubuntu archive package names. Keep credentials and private keys out of Git.
 
+The base role also sets kernel parameters from `base_sysctl` in `/etc/sysctl.d/60-ubuntu-dev-env-setup.conf` and applies them immediately. By default it raises the inotify limits that editors, language servers, and file-watching build tools use up: `fs.inotify.max_user_watches` to 524288 and `fs.inotify.max_user_instances` to 1024 (Ubuntu's defaults are 65536 and 128). Check the values with `sysctl fs.inotify`. Removing an entry restores Ubuntu's default at the next boot.
+
 Supported Ubuntu releases are listed once in `supported_ubuntu_versions` in `group_vars/all.yml`; the playbook stops on any other release.
 
 For another machine, use a separate inventory with its own host alias in the workstations group and run the checkout locally there. A local connection always refers to the machine executing Ansible. Keep hardware-specific variables under the matching host alias. Add future roles to playbook.yml with their own tag and an `install_<role>` switch, guarded with `when: install_<role> | default(false) | bool`. Put user settings in user-scoped tasks and elevate only tasks that need system privileges.

@@ -1,0 +1,7 @@
+---
+# Loads only this file; other sysctl.d files are left as they are.
+- name: Apply kernel settings
+  become: true
+  ansible.builtin.command:
+    argv: [sysctl, -p, "{{ base_sysctl_file }}"]
+  changed_when: true
