@@ -4,3 +4,15 @@ base_packages:
   - curl
   - git
   - unzip
+
+# Kernel settings written to /etc/sysctl.d/60-ubuntu-dev-env-setup.conf and
+# applied immediately. The file sorts after /usr/lib/sysctl.d/30-*.conf, so
+# these values win over Ubuntu's defaults. Removing an entry restores the
+# default at the next boot.
+base_sysctl_file: /etc/sysctl.d/60-ubuntu-dev-env-setup.conf
+base_sysctl:
+  # File watchers in editors, language servers, and build tools (Zed,
+  # rust-analyzer, Node.js dev servers) run out of inotify watches and
+  # instances at Ubuntu's defaults (65536 and 128).
+  fs.inotify.max_user_watches: 524288
+  fs.inotify.max_user_instances: 1024
