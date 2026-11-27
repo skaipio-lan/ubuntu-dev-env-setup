@@ -5,6 +5,7 @@ applications_ferdium: true
 applications_ghostty: true
 applications_keepassxc: true
 applications_beekeeper_studio: true
+applications_storage_explorer: true
 
 # Zed is installed the same way as the official install script
 # (https://zed.dev/install.sh): the stable tarball is unpacked into
@@ -81,3 +82,8 @@ applications_beekeeper_studio_gpg_url: https://deb.beekeeperstudio.io/beekeeper.
 applications_beekeeper_studio_gpg_fingerprints:
   - BC1CD0DD651A3C0E382FC894E0DF9378AD1B460B
 applications_beekeeper_studio_keyring: /etc/apt/keyrings/beekeeper-studio.asc
+
+# Azure Storage Explorer from the Snap Store, published by Microsoft and
+# updated by snapd. Changing the channel here does not switch an existing
+# install; run `sudo snap refresh storage-explorer --channel=...`.
+applications_storage_explorer_channel: latest/stable

@@ -163,6 +163,7 @@ The `applications` role (`install_applications`, tag `applications`) installs de
 | Ghostty | `applications_ghostty` | `ghostty` | Ubuntu archive (universe), updated by APT |
 | KeePassXC | `applications_keepassxc` | `keepassxc` | Ubuntu archive (universe), updated by APT |
 | Beekeeper Studio | `applications_beekeeper_studio` | `beekeeper-studio` | Official APT repository (deb.beekeeperstudio.io), updated by APT |
+| Azure Storage Explorer | `applications_storage_explorer` | `storage-explorer` | Snap Store, published by Microsoft, updated by snapd |
 
 **Zed** is installed the same way as Zed's official install script: unpacked into `~/.local/zed.app`, with a `zed` command in `~/.local/bin` and a desktop entry in `~/.local/share/applications`. Ansible downloads it only when it is missing; after that Zed updates itself. An existing install made with the official script is adopted as is. The download is verified by HTTPS only, the same as the official script.
 
@@ -186,6 +187,8 @@ Set `applications_ghostty_default: false` to install Ghostty without changing th
 **KeePassXC** opens KeePass (`.kdbx`) password databases. The role installs `keepassxc-full`, which includes browser integration, the SSH agent, and the other network features. Set `applications_keepassxc_package: keepassxc-minimal` to leave those out; the two packages conflict, so APT replaces one with the other. The role installs only the application; it never manages databases, key files, or master passwords. Browser integration is turned on in KeePassXC's settings and needs the KeePassXC-Browser extension in each browser.
 
 **Beekeeper Studio** (Community Edition) is a SQL editor and database manager. It is installed from the vendor's APT repository through the `apt_repository` helper role, with its key checked against the fingerprint in `applications_beekeeper_studio_gpg_fingerprints`. Beekeeper does not publish that fingerprint, so it is the one the key had when it was added here; if the check ever fails, find out why before replacing it. The package's own install script would add the repository with `apt-key`, which Ubuntu 26.04 no longer has, so only the role's entry exists. Saved connections and passwords stay in Beekeeper Studio's own settings and are never managed here.
+
+**Azure Storage Explorer** is installed from the Snap Store, which is Microsoft's recommended method on Linux. The snap includes its dependencies (such as .NET) and snapd updates it automatically. The role also connects the snap's `password-manager-service` interface, as Microsoft's instructions require, so Storage Explorer can keep sign-ins in the GNOME keyring. Sign in from the app; Azure credentials are never managed here. The channel is `applications_storage_explorer_channel` (`latest/stable`); it applies to new installs only.
 
 **Ferdium** is installed from the official `.deb` on GitHub, pinned to `applications_ferdium_version` and verified against `applications_ferdium_sha256` in `roles/applications/defaults/main.yml`. The download goes to a temporary directory and is deleted after installation. It does not update itself, and Ferdium shows untrusted web content, so keep it current:
 
