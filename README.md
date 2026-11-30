@@ -168,6 +168,7 @@ The `applications` role (`install_applications`, tag `applications`) installs de
 | Beekeeper Studio | `applications_beekeeper_studio` | `beekeeper-studio` | Official APT repository (deb.beekeeperstudio.io), updated by APT |
 | Azure Storage Explorer | `applications_storage_explorer` | `storage-explorer` | Snap Store, published by Microsoft, updated by snapd |
 | T3 Code | `applications_t3code` | `t3code` | Official `.deb` from GitHub releases, checksum-verified, then updates itself |
+| Pinta | `applications_pinta` | `pinta` | Snap Store, linked from Pinta's README, updated by snapd |
 
 **Zed** is installed the same way as Zed's official install script: unpacked into `~/.local/zed.app`, with a `zed` command in `~/.local/bin` and a desktop entry in `~/.local/share/applications`. Ansible downloads it only when it is missing; after that Zed updates itself. An existing install made with the official script is adopted as is. The download is verified by HTTPS only, the same as the official script.
 
@@ -195,6 +196,8 @@ Set `applications_ghostty_default: false` to install Ghostty without changing th
 **Azure Storage Explorer** is installed from the Snap Store, which is Microsoft's recommended method on Linux. The snap includes its dependencies (such as .NET) and snapd updates it automatically. The role also connects the snap's `password-manager-service` interface, as Microsoft's instructions require, so Storage Explorer can keep sign-ins in the GNOME keyring. Sign in from the app; Azure credentials are never managed here. The channel is `applications_storage_explorer_channel` (`latest/stable`); it applies to new installs only.
 
 **T3 Code** is a desktop app for working with coding agents such as Claude Code and Codex. It is installed from the official `.deb` on GitHub, verified against `applications_t3code_sha256`, when it is missing or older than `applications_t3code_version`. After that the app updates itself, asking for your password to install each update; a newer installed version is never downgraded. To raise the minimum version for new machines, run `scripts/t3code-latest-release.sh`, review the release notes, and paste its output into `roles/applications/defaults/main.yml`. Nightly pre-releases are not used. T3 Code needs at least one agent CLI that is installed and signed in, such as Claude Code from the `ai_tools` role. The desktop app sets up its `t3` command on first launch (**Settings → About → t3 command**).
+
+**Pinta** is a simple image editor. It is no longer in the Ubuntu archive, and its GitHub releases have no Linux packages, so it is installed from the Snap Store package that Pinta's README links (Flathub is the other option it lists). The snap is published by a community packager rather than a verified account; snapd keeps it updated. `applications_pinta_channel` is `latest/stable` (Pinta 3); `gtk3/stable` has Pinta 2. The channel applies to new installs only.
 
 **Ferdium** is installed from the official `.deb` on GitHub, pinned to `applications_ferdium_version` and verified against `applications_ferdium_sha256` in `roles/applications/defaults/main.yml`. The download goes to a temporary directory and is deleted after installation. It does not update itself, and Ferdium shows untrusted web content, so keep it current:
 

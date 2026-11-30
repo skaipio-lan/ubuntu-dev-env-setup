@@ -7,6 +7,7 @@ applications_keepassxc: true
 applications_beekeeper_studio: true
 applications_storage_explorer: true
 applications_t3code: true
+applications_pinta: true
 
 # Zed is installed the same way as the official install script
 # (https://zed.dev/install.sh): the stable tarball is unpacked into
@@ -105,3 +106,9 @@ applications_t3code_release_base: https://github.com/pingdotgg/t3code/releases/d
 applications_t3code_deb_url: >-
   {{ applications_t3code_release_base ~ '/v' ~ applications_t3code_version
      ~ '/T3-Code-' ~ applications_t3code_version ~ '-' ~ applications_t3code_arch ~ '.deb' }}
+
+# Pinta from the Snap Store, the package linked from Pinta's README, updated
+# by snapd. latest/stable is Pinta 3 (GTK 4); gtk3/stable is Pinta 2.
+# Changing the channel does not switch an existing install; run
+# `sudo snap refresh pinta --channel=...`.
+applications_pinta_channel: latest/stable

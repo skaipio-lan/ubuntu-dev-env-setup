@@ -1,0 +1,20 @@
+---
+# Pinta is no longer in the Ubuntu archive and publishes no Linux packages
+# on GitHub. Its README links the Snap Store package
+# (https://snapcraft.io/pinta), which snapd keeps updated.
+- name: Ensure snapd is installed
+  become: true
+  ansible.builtin.apt:
+    name: snapd
+    state: present
+    install_recommends: false
+    fail_on_autoremove: true
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Ensure Pinta is installed
+  become: true
+  community.general.snap:
+    name: pinta
+    channel: "{{ applications_pinta_channel }}"
+    state: present
