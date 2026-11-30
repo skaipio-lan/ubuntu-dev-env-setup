@@ -6,6 +6,7 @@ base_packages:
   - ca-certificates
   - curl
   - git
+  - htop  # interactive process viewer
   - unzip
 
 # Kernel settings written to /etc/sysctl.d/60-ubuntu-dev-env-setup.conf and
