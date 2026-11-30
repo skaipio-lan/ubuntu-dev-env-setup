@@ -24,6 +24,11 @@
   when: applications_storage_explorer | bool
   tags: [storage-explorer]
 
+- name: Install T3 Code
+  ansible.builtin.import_tasks: t3code.yml
+  when: applications_t3code | bool
+  tags: [t3code]
+
 # The package's install script would add its own repository entry
 # (beekeeper-studio-app.list) and key with apt-key, but Ubuntu 26.04 has
 # no apt-key, so this entry is the only one. Do not name it

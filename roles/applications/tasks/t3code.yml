@@ -1,0 +1,47 @@
+---
+- name: Gather installed package facts
+  ansible.builtin.package_facts:
+
+# Install when missing or older than applications_t3code_version. The .deb
+# updates itself from the app (with a password prompt), so a newer installed
+# version is left alone rather than downgraded.
+- name: Decide whether T3 Code needs installing
+  ansible.builtin.set_fact:
+    applications_t3code_needs_install: >-
+      {{ 't3code' not in ansible_facts.packages
+         or ansible_facts.packages['t3code'][0].version is version(applications_t3code_version, '<') }}
+
+# apt cannot install from a .deb that check mode never downloaded.
+- name: Note that T3 Code would be installed
+  ansible.builtin.debug:
+    msg: T3 Code {{ applications_t3code_version }} would be downloaded, verified, and installed.
+  when: applications_t3code_needs_install | bool and ansible_check_mode
+
+- name: Download, verify, and install T3 Code
+  when: applications_t3code_needs_install | bool and not ansible_check_mode
+  block:
+    - name: Create a temporary download directory
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: t3code
+      register: applications_t3code_tmp
+
+    - name: Download the T3 Code package and verify its checksum
+      ansible.builtin.get_url:
+        url: "{{ applications_t3code_deb_url }}"
+        dest: "{{ applications_t3code_tmp.path }}/t3code.deb"
+        checksum: "sha256:{{ applications_t3code_sha256[applications_t3code_arch] }}"
+        mode: "0644"
+
+    - name: Ensure T3 Code is installed
+      become: true
+      ansible.builtin.apt:
+        deb: "{{ applications_t3code_tmp.path }}/t3code.deb"
+        fail_on_autoremove: true
+
+  always:
+    - name: Remove the temporary download directory
+      ansible.builtin.file:
+        path: "{{ applications_t3code_tmp.path }}"
+        state: absent
+      when: applications_t3code_tmp.path is defined
