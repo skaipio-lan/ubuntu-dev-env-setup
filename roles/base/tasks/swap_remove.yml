@@ -1,0 +1,21 @@
+---
+# Included from swap.yml once per replaced swap file (base_swap_old_file).
+- name: "Turn off the replaced swap file: {{ base_swap_old_file }}"
+  become: true
+  ansible.builtin.command:
+    argv: [swapoff, "{{ base_swap_old_file }}"]
+  when: base_swap_active.stdout_lines | map('split') | map('first') | list is contains(base_swap_old_file)
+  changed_when: true
+
+- name: "Remove the replaced swap file from /etc/fstab: {{ base_swap_old_file }}"
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^{{ base_swap_old_file | regex_escape }}\s'
+    state: absent
+
+- name: "Delete the replaced swap file: {{ base_swap_old_file }}"
+  become: true
+  ansible.builtin.file:
+    path: "{{ base_swap_old_file }}"
+    state: absent

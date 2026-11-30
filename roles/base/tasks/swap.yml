@@ -1,0 +1,119 @@
+---
+# The swap file is created with mkswap --file, which allocates it correctly
+# for the filesystem and sets mode 0600.
+- name: Read the active swap areas
+  ansible.builtin.command:
+    argv:
+      - swapon
+      - --show=NAME,USED
+      - --bytes
+      - --noheadings
+      - --raw
+  register: base_swap_active
+  changed_when: false
+  check_mode: false
+
+- name: Check the swap file
+  ansible.builtin.stat:
+    path: "{{ base_swap_file }}"
+  register: base_swap_stat
+
+- name: Decide what to change in the swap setup
+  ansible.builtin.set_fact:
+    base_swap_size_bytes: "{{ base_swap_size_mib | int * 1048576 }}"
+    base_swap_is_active: "{{ base_swap_active_names is contains(base_swap_file) }}"
+    base_swap_needs_create: >-
+      {{ not base_swap_stat.stat.exists
+         or base_swap_stat.stat.size != base_swap_size_mib | int * 1048576 }}
+  vars:
+    base_swap_active_names: "{{ base_swap_active.stdout_lines | map('split') | map('first') | list }}"
+
+# Turning an active swap file off moves its pages back into RAM. Stop
+# rather than risk the OOM killer when they would not fit.
+- name: Resize an active swap file only when its pages fit in RAM
+  when: base_swap_needs_create | bool and base_swap_is_active | bool
+  block:
+    - name: Read available memory
+      ansible.builtin.command:
+        argv: [awk, '/^MemAvailable:/ { print $2 * 1024 }', /proc/meminfo]
+      register: base_swap_mem_available
+      changed_when: false
+      check_mode: false
+
+    - name: Verify the swap file's contents fit in available memory
+      ansible.builtin.assert:
+        that: >-
+          base_swap_mem_available.stdout | int >
+          (base_swap_active.stdout_lines | select('match', (base_swap_file | regex_escape) ~ ' ') | first).split()[1] | int
+          + base_swap_min_free_mib * 1048576
+        fail_msg: >-
+          {{ base_swap_file }} must be turned off to resize it, but the memory
+          it holds would not fit in available RAM with {{ base_swap_min_free_mib }}
+          MiB to spare. Close some applications, or resize it after a reboot.
+        quiet: true
+
+    - name: Turn off the swap file for resizing
+      become: true
+      ansible.builtin.command:
+        argv: [swapoff, "{{ base_swap_file }}"]
+      changed_when: true
+
+- name: Check free disk space for the swap file
+  ansible.builtin.command:
+    argv: [df, --output=avail, -B1, "{{ base_swap_file | dirname }}"]
+  register: base_swap_disk
+  changed_when: false
+  check_mode: false
+  when: base_swap_needs_create | bool
+
+- name: Verify there is room for the swap file
+  ansible.builtin.assert:
+    that: >-
+      base_swap_disk.stdout_lines[-1] | int
+      + (base_swap_stat.stat.size if base_swap_stat.stat.exists else 0)
+      >= base_swap_size_bytes | int + base_swap_min_free_disk_mib * 1048576
+    fail_msg: >-
+      Not enough free space for a {{ base_swap_size_mib }} MiB swap file in
+      {{ base_swap_file | dirname }} while keeping {{ base_swap_min_free_disk_mib }} MiB free.
+    quiet: true
+  when: base_swap_needs_create | bool
+
+- name: Create the swap file
+  when: base_swap_needs_create | bool
+  become: true
+  block:
+    - name: Remove the old swap file
+      ansible.builtin.file:
+        path: "{{ base_swap_file }}"
+        state: absent
+
+    - name: Create and format the swap file
+      ansible.builtin.command:
+        argv: [mkswap, --file, --size, "{{ base_swap_size_bytes }}", "{{ base_swap_file }}"]
+      changed_when: true
+
+- name: Ensure the swap file is in /etc/fstab
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^{{ base_swap_file | regex_escape }}\s'
+    line: "{{ base_swap_file }}\tnone\tswap\tsw\t0\t0"
+
+# Skipped in check mode when the file would only now be created.
+- name: Turn on the swap file
+  become: true
+  ansible.builtin.command:
+    argv: [swapon, "{{ base_swap_file }}"]
+  when:
+    - base_swap_needs_create | bool or not base_swap_is_active | bool
+    - not (ansible_check_mode and base_swap_needs_create | bool)
+  changed_when: true
+
+# Replaced swap files, such as Ubuntu's default /swap.img, are turned off
+# only after the new file is active, so their pages can move into it rather
+# than all into RAM.
+- name: Remove replaced swap files
+  loop: "{{ base_swap_replaced_files | reject('equalto', base_swap_file) | list }}"
+  loop_control:
+    loop_var: base_swap_old_file
+  ansible.builtin.include_tasks: swap_remove.yml
