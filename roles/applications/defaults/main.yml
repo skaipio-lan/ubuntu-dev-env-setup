@@ -6,6 +6,7 @@ applications_ghostty: true
 applications_keepassxc: true
 applications_beekeeper_studio: true
 applications_storage_explorer: true
+applications_t3code: true
 
 # Zed is installed the same way as the official install script
 # (https://zed.dev/install.sh): the stable tarball is unpacked into
@@ -87,3 +88,20 @@ applications_beekeeper_studio_keyring: /etc/apt/keyrings/beekeeper-studio.asc
 # updated by snapd. Changing the channel here does not switch an existing
 # install; run `sudo snap refresh storage-explorer --channel=...`.
 applications_storage_explorer_channel: latest/stable
+
+# T3 Code (https://github.com/pingdotgg/t3code) from the official .deb on
+# GitHub, verified by SHA-256. This version is the minimum installed: the
+# app updates itself after that. To raise it, run
+# scripts/t3code-latest-release.sh and paste its output here.
+applications_t3code_version: "0.1.13"
+applications_t3code_sha256:
+  amd64: 630dfe9d041b42622d9e5d5b1138b3f1068136eb12af85ec34d491e33aeaa061
+  arm64: 34ce948112c9d52891464fac2d4f61ddaabf94bbf1c706902156b822e32151d7
+applications_t3code_arch_map:
+  x86_64: amd64
+  aarch64: arm64
+applications_t3code_arch: "{{ applications_t3code_arch_map[ansible_facts.architecture] }}"
+applications_t3code_release_base: https://github.com/pingdotgg/t3code/releases/download
+applications_t3code_deb_url: >-
+  {{ applications_t3code_release_base ~ '/v' ~ applications_t3code_version
+     ~ '/T3-Code-' ~ applications_t3code_version ~ '-' ~ applications_t3code_arch ~ '.deb' }}
