@@ -1,6 +1,6 @@
 # Ubuntu workstation setup
 
-Phase 1 configures a local Ubuntu 26.04 LTS installation with four base packages: CA certificates, curl, Git, and unzip. The inventory names the Dell Pro Max 16 as the first workstation. GNOME, development toolchains, Docker, desktop applications, dotfiles, and discovery tooling are planned for later phases.
+Phase 1 configures a local Ubuntu 26.04 LTS installation with five base packages: build-essential (C and C++ compilers and make), CA certificates, curl, Git, and unzip. Python 3 is installed by `setup.sh` together with ansible-core. The inventory names the Dell Pro Max 16 as the first workstation. GNOME, development toolchains, Docker, desktop applications, dotfiles, and discovery tooling are planned for later phases.
 
 ## First run
 
@@ -34,6 +34,7 @@ The package list lives in `roles/base/defaults/main.yml`. To curate it for this 
 
 ```yaml
 base_packages:
+  - build-essential
   - ca-certificates
   - curl
   - git
