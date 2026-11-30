@@ -22,3 +22,8 @@
     group: root
     mode: "0644"
   notify: Apply kernel settings
+
+- name: Set up swap
+  ansible.builtin.import_tasks: swap.yml
+  when: base_swap | bool
+  tags: [swap]

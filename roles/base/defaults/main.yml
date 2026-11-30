@@ -20,3 +20,18 @@ base_sysctl:
   # instances at Ubuntu's defaults (65536 and 128).
   fs.inotify.max_user_watches: 524288
   fs.inotify.max_user_instances: 1024
+
+# Swap file as large as the installed RAM: MemTotal rounded up to a whole
+# GiB. Set base_swap_size_mib to choose another size; the file is
+# recreated when its size differs.
+base_swap: true
+base_swap_file: /swapfile
+base_swap_size_mib: "{{ ((ansible_facts.memtotal_mb / 1024) | round(0, 'ceil') | int) * 1024 }}"
+# Swap files to turn off and delete once base_swap_file is active. Ubuntu's
+# installer creates /swap.img (8 GiB on this machine).
+base_swap_replaced_files:
+  - /swap.img
+# Safety margins: free RAM left when an active swap file must be turned
+# off to resize it, and free disk space left after creating it.
+base_swap_min_free_mib: 2048
+base_swap_min_free_disk_mib: 10240

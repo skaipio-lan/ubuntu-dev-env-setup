@@ -47,6 +47,13 @@ Removing a package from this list leaves installed copies in place. Use Ubuntu a
 
 The base role also sets kernel parameters from `base_sysctl` in `/etc/sysctl.d/60-ubuntu-dev-env-setup.conf` and applies them immediately. By default it raises the inotify limits that editors, language servers, and file-watching build tools use up: `fs.inotify.max_user_watches` to 524288 and `fs.inotify.max_user_instances` to 1024 (Ubuntu's defaults are 65536 and 128). Check the values with `sysctl fs.inotify`. Removing an entry restores Ubuntu's default at the next boot.
 
+The base role also sets up a swap file as large as the RAM (`base_swap`, tag `swap`). The size is the total memory rounded up to a whole GiB, unless `base_swap_size_mib` is set.
+
+- The file is `/swapfile`, created with `mkswap --file`, added to `/etc/fstab`, and turned on immediately. If its size no longer matches, for example after a RAM upgrade, it is recreated.
+- Ubuntu's installer creates a smaller `/swap.img`. Once `/swapfile` is active, files listed in `base_swap_replaced_files` are turned off, removed from `/etc/fstab`, and deleted. Turning a swap file off moves its contents into RAM or the new swap file, so the first run can take a few minutes when the old file is full.
+- Resizing an active `/swapfile` means turning it off first. The run stops instead if its contents would not fit in available memory with `base_swap_min_free_mib` to spare; close some applications or reboot, then rerun. It also stops if the file would leave less than `base_swap_min_free_disk_mib` free on disk.
+- Hibernation is not configured.
+
 Supported Ubuntu releases are listed once in `supported_ubuntu_versions` in `group_vars/all.yml`; the playbook stops on any other release.
 
 For another machine, use a separate inventory with its own host alias in the workstations group and run the checkout locally there. A local connection always refers to the machine executing Ansible. Keep hardware-specific variables under the matching host alias. Add future roles to playbook.yml with their own tag and an `install_<role>` switch, guarded with `when: install_<role> | default(false) | bool`. Put user settings in user-scoped tasks and elevate only tasks that need system privileges.
