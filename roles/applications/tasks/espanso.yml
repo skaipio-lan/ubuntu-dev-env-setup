@@ -1,0 +1,93 @@
+---
+- name: Verify espanso is available for this architecture
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.architecture in applications_espanso_sha256[applications_espanso_variant]
+    fail_msg: >-
+      espanso publishes a {{ applications_espanso_variant }} .deb only for
+      {{ applications_espanso_sha256[applications_espanso_variant] | list | join(', ') }},
+      not {{ ansible_facts.architecture }}. Set applications_espanso: false to skip it.
+    quiet: true
+
+- name: Gather installed package facts
+  ansible.builtin.package_facts:
+
+# Both packages ship /usr/bin/espanso without declaring a conflict, so apt
+# would fail on the file clash. Make switching an explicit manual step.
+- name: Verify the other espanso variant is not installed
+  ansible.builtin.assert:
+    that: applications_espanso_other_package not in ansible_facts.packages
+    fail_msg: >-
+      {{ applications_espanso_other_package }} is installed, but
+      applications_espanso_variant is {{ applications_espanso_variant }}.
+      Run `espanso service unregister` and
+      `sudo apt remove {{ applications_espanso_other_package }}`, then rerun.
+    quiet: true
+
+# Install when missing or older than applications_espanso_version. A newer
+# installed version is left alone rather than downgraded.
+- name: Decide whether espanso needs installing
+  ansible.builtin.set_fact:
+    applications_espanso_needs_install: >-
+      {{ applications_espanso_package not in ansible_facts.packages
+         or ansible_facts.packages[applications_espanso_package][0].version
+            is version(applications_espanso_version, '<') }}
+
+# apt cannot install from a .deb that check mode never downloaded.
+- name: Note that espanso would be installed
+  ansible.builtin.debug:
+    msg: >-
+      espanso {{ applications_espanso_version }} ({{ applications_espanso_variant }})
+      would be downloaded, verified, and installed.
+  when: applications_espanso_needs_install | bool and ansible_check_mode
+
+- name: Download, verify, and install espanso
+  when: applications_espanso_needs_install | bool and not ansible_check_mode
+  block:
+    - name: Create a temporary download directory
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: espanso
+      register: applications_espanso_tmp
+
+    - name: Download the espanso package and verify its checksum
+      ansible.builtin.get_url:
+        url: "{{ applications_espanso_deb_url }}"
+        dest: "{{ applications_espanso_tmp.path }}/espanso.deb"
+        checksum: "sha256:{{ applications_espanso_sha256[applications_espanso_variant][ansible_facts.architecture] }}"
+        mode: "0644"
+
+    - name: Ensure espanso is installed
+      become: true
+      ansible.builtin.apt:
+        deb: "{{ applications_espanso_tmp.path }}/espanso.deb"
+        fail_on_autoremove: true
+
+  always:
+    - name: Remove the temporary download directory
+      ansible.builtin.file:
+        path: "{{ applications_espanso_tmp.path }}"
+        state: absent
+      when: applications_espanso_tmp.path is defined
+
+# The Wayland package's postinst sets this, but it is lost whenever the
+# binary is replaced outside of the package scripts. espanso needs it to read
+# /dev/input and write /dev/uinput; it is only in the Permitted set and
+# raised briefly while those devices are opened.
+- name: Ensure espanso can open input devices on Wayland
+  become: true
+  community.general.capabilities:
+    path: /usr/bin/espanso
+    capability: cap_dac_override+p
+    state: present
+  when:
+    - applications_espanso_variant == 'wayland'
+    - not (ansible_check_mode and applications_espanso_needs_install | bool)
+
+# Writes and enables a systemd user unit, so espanso starts at login. Run
+# `espanso start` to start it in the current session.
+- name: Register espanso as a systemd user service
+  ansible.builtin.command:
+    cmd: espanso service register
+    creates: "{{ ansible_facts.user_dir }}/.config/systemd/user/espanso.service"
+  when: not (ansible_check_mode and applications_espanso_needs_install | bool)
