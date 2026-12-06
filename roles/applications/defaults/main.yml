@@ -9,6 +9,7 @@ applications_storage_explorer: true
 applications_t3code: true
 applications_pinta: true
 applications_affine: true
+applications_libreoffice: true
 
 # Zed is installed the same way as the official install script
 # (https://zed.dev/install.sh): the stable tarball is unpacked into
@@ -125,3 +126,13 @@ applications_affine_release_base: https://github.com/toeverything/AFFiNE/release
 applications_affine_deb_url: >-
   {{ applications_affine_release_base ~ '/v' ~ applications_affine_version
      ~ '/affine-' ~ applications_affine_version ~ '-stable-linux-x64.deb' }}
+
+# LibreOffice from the Ubuntu archive, updated by APT. Removing a package
+# from this list does not uninstall it.
+applications_libreoffice_packages:
+  - libreoffice              # Writer, Calc, Impress, Draw, Math, and Base
+  - libreoffice-gnome        # GNOME integration
+  - libreoffice-gtk4         # GTK 4 user interface
+  - fonts-crosextra-carlito  # metric-compatible with Calibri
+  - fonts-crosextra-caladea  # metric-compatible with Cambria
+  - fonts-liberation         # metric-compatible with Arial, Times New Roman, and Courier New

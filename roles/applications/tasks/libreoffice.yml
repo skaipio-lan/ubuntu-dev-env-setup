@@ -1,0 +1,13 @@
+---
+# Without recommended packages, so no Java runtime or extra scripting
+# providers. The fonts listed in applications_libreoffice_packages cover
+# the Microsoft Office fonts that documents most often use.
+- name: Ensure LibreOffice is installed
+  become: true
+  ansible.builtin.apt:
+    name: "{{ applications_libreoffice_packages }}"
+    state: present
+    install_recommends: false
+    fail_on_autoremove: true
+    update_cache: true
+    cache_valid_time: 3600
