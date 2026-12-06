@@ -133,6 +133,7 @@ applications_libreoffice_packages:
   - libreoffice              # Writer, Calc, Impress, Draw, Math, and Base
   - libreoffice-gnome        # GNOME integration
   - libreoffice-gtk4         # GTK 4 user interface
+  - libreoffice-java-common  # lets LibreOffice use the Java runtime from the base role
   - fonts-crosextra-carlito  # metric-compatible with Calibri
   - fonts-crosextra-caladea  # metric-compatible with Cambria
   - fonts-liberation         # metric-compatible with Arial, Times New Roman, and Courier New

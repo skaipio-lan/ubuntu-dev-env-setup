@@ -1,6 +1,6 @@
 # Ubuntu workstation setup
 
-Phase 1 configures a local Ubuntu 26.04 LTS installation with six base packages: build-essential (C and C++ compilers and make), CA certificates, curl, Git, htop, and unzip. Python 3 is installed by `setup.sh` together with ansible-core. The inventory names the Dell Pro Max 16 as the first workstation. GNOME, development toolchains, Docker, desktop applications, dotfiles, and discovery tooling are planned for later phases.
+Phase 1 configures a local Ubuntu 26.04 LTS installation with seven base packages: build-essential (C and C++ compilers and make), CA certificates, curl, Java (`default-jdk`, OpenJDK with its runtime), Git, htop, and unzip. Python 3 is installed by `setup.sh` together with ansible-core. The inventory names the Dell Pro Max 16 as the first workstation. GNOME, development toolchains, Docker, desktop applications, dotfiles, and discovery tooling are planned for later phases.
 
 ## First run
 
@@ -37,6 +37,7 @@ base_packages:
   - build-essential
   - ca-certificates
   - curl
+  - default-jdk
   - git
   - htop
   - unzip
@@ -211,7 +212,7 @@ Set `applications_ghostty_default: false` to install Ghostty without changing th
 
 **AFFiNE** is a knowledge base combining documents, whiteboards, and databases. It is installed from the official `.deb` on GitHub, verified against `applications_affine_sha256`, when it is missing or older than `applications_affine_version`; a newer installed version is never downgraded. AFFiNE publishes the `.deb` only for x86_64, so the run stops on other architectures unless `applications_affine` is false. To raise the version, run `scripts/affine-latest-release.sh`, review the release notes, and paste its output into `roles/applications/defaults/main.yml`. Beta and canary pre-releases are not used. Workspaces and any AFFiNE Cloud sign-in stay in the app and are never managed here.
 
-**LibreOffice** is installed from the Ubuntu archive: the whole suite (Writer, Calc, Impress, Draw, Math, and Base) with GNOME and GTK 4 integration, listed in `applications_libreoffice_packages`. Recommended packages are skipped; they would add a Java runtime and dozens of other packages. The list adds the Carlito, Caladea, and Liberation fonts, which have the same metrics as Calibri, Cambria, Arial, Times New Roman, and Courier New, so Microsoft Office documents keep their layout.
+**LibreOffice** is installed from the Ubuntu archive: the whole suite (Writer, Calc, Impress, Draw, Math, and Base) with GNOME and GTK 4 integration, listed in `applications_libreoffice_packages`. Recommended packages are skipped, but `libreoffice-java-common` is listed so the features that need Java (some Base functions and Java extensions) can use the JDK from the base role. The list adds the Carlito, Caladea, and Liberation fonts, which have the same metrics as Calibri, Cambria, Arial, Times New Roman, and Courier New, so Microsoft Office documents keep their layout.
 
 **Ferdium** is installed from the official `.deb` on GitHub, pinned to `applications_ferdium_version` and verified against `applications_ferdium_sha256` in `roles/applications/defaults/main.yml`. The download goes to a temporary directory and is deleted after installation. It does not update itself, and Ferdium shows untrusted web content, so keep it current:
 

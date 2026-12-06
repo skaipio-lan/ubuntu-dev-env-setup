@@ -5,6 +5,7 @@ base_packages:
   - build-essential  # C/C++ compilers, make, and libc headers
   - ca-certificates
   - curl
+  - default-jdk  # Java (OpenJDK), including the runtime
   - git
   - htop  # interactive process viewer
   - unzip
