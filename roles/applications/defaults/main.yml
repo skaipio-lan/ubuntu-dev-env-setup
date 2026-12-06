@@ -10,6 +10,7 @@ applications_t3code: true
 applications_pinta: true
 applications_affine: true
 applications_libreoffice: true
+applications_espanso: true
 
 # Zed is installed the same way as the official install script
 # (https://zed.dev/install.sh): the stable tarball is unpacked into
@@ -137,3 +138,27 @@ applications_libreoffice_packages:
   - fonts-crosextra-carlito  # metric-compatible with Calibri
   - fonts-crosextra-caladea  # metric-compatible with Cambria
   - fonts-liberation         # metric-compatible with Arial, Times New Roman, and Courier New
+
+# espanso (https://espanso.org) text expander from the official .deb on
+# GitHub, verified by SHA-256. Only x86_64 is published. espanso does not
+# update itself; this version is the minimum installed, and a newer installed
+# version is not downgraded. To raise it, run scripts/espanso-latest-release.sh
+# and paste its output here. The variant must match the desktop session:
+# wayland (Ubuntu's default GNOME session) or x11.
+applications_espanso_variant: wayland
+applications_espanso_version: "2.4.1"
+applications_espanso_sha256:
+  wayland:
+    x86_64: d4b3b284c6fabf6f2a73dc269189fb5a06611547529853c87b58d07aa7d295ae
+  x11:
+    x86_64: 190305ea01b6fe24c87867532fb1786ad5622fd2d5deeefb0ecace26ef4078c7
+applications_espanso_packages:
+  wayland: espanso-wayland
+  x11: espanso
+applications_espanso_package: "{{ applications_espanso_packages[applications_espanso_variant] }}"
+applications_espanso_other_package: >-
+  {{ applications_espanso_packages[(applications_espanso_variant == 'wayland') | ternary('x11', 'wayland')] }}
+applications_espanso_release_base: https://github.com/espanso/espanso/releases/download
+applications_espanso_deb_url: >-
+  {{ applications_espanso_release_base ~ '/v' ~ applications_espanso_version
+     ~ '/espanso-debian-' ~ applications_espanso_variant ~ '-amd64.deb' }}
