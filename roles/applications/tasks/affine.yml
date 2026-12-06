@@ -1,0 +1,55 @@
+---
+- name: Verify AFFiNE is available for this architecture
+  ansible.builtin.assert:
+    that: ansible_facts.architecture in applications_affine_sha256
+    fail_msg: >-
+      AFFiNE publishes a .deb only for x86_64, not {{ ansible_facts.architecture }}.
+      Set applications_affine: false to skip it.
+    quiet: true
+
+- name: Gather installed package facts
+  ansible.builtin.package_facts:
+
+# Install when missing or older than applications_affine_version. A newer
+# installed version, for example one the app's updater installed, is left
+# alone rather than downgraded.
+- name: Decide whether AFFiNE needs installing
+  ansible.builtin.set_fact:
+    applications_affine_needs_install: >-
+      {{ 'affine' not in ansible_facts.packages
+         or ansible_facts.packages['affine'][0].version is version(applications_affine_version, '<') }}
+
+# apt cannot install from a .deb that check mode never downloaded.
+- name: Note that AFFiNE would be installed
+  ansible.builtin.debug:
+    msg: AFFiNE {{ applications_affine_version }} would be downloaded, verified, and installed.
+  when: applications_affine_needs_install | bool and ansible_check_mode
+
+- name: Download, verify, and install AFFiNE
+  when: applications_affine_needs_install | bool and not ansible_check_mode
+  block:
+    - name: Create a temporary download directory
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: affine
+      register: applications_affine_tmp
+
+    - name: Download the AFFiNE package and verify its checksum
+      ansible.builtin.get_url:
+        url: "{{ applications_affine_deb_url }}"
+        dest: "{{ applications_affine_tmp.path }}/affine.deb"
+        checksum: "sha256:{{ applications_affine_sha256[ansible_facts.architecture] }}"
+        mode: "0644"
+
+    - name: Ensure AFFiNE is installed
+      become: true
+      ansible.builtin.apt:
+        deb: "{{ applications_affine_tmp.path }}/affine.deb"
+        fail_on_autoremove: true
+
+  always:
+    - name: Remove the temporary download directory
+      ansible.builtin.file:
+        path: "{{ applications_affine_tmp.path }}"
+        state: absent
+      when: applications_affine_tmp.path is defined
