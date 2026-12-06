@@ -8,6 +8,7 @@ applications_beekeeper_studio: true
 applications_storage_explorer: true
 applications_t3code: true
 applications_pinta: true
+applications_affine: true
 
 # Zed is installed the same way as the official install script
 # (https://zed.dev/install.sh): the stable tarball is unpacked into
@@ -112,3 +113,15 @@ applications_t3code_deb_url: >-
 # Changing the channel does not switch an existing install; run
 # `sudo snap refresh pinta --channel=...`.
 applications_pinta_channel: latest/stable
+
+# AFFiNE (https://github.com/toeverything/AFFiNE) from the official .deb on
+# GitHub, verified by SHA-256. Only x86_64 is published. This version is the
+# minimum installed; a newer installed version is not downgraded. To raise
+# it, run scripts/affine-latest-release.sh and paste its output here.
+applications_affine_version: "0.27.4"
+applications_affine_sha256:
+  x86_64: c92c859aa96964d967ac840ccefbee645925dc2aa28cd31f44536c20b883a8d4
+applications_affine_release_base: https://github.com/toeverything/AFFiNE/releases/download
+applications_affine_deb_url: >-
+  {{ applications_affine_release_base ~ '/v' ~ applications_affine_version
+     ~ '/affine-' ~ applications_affine_version ~ '-stable-linux-x64.deb' }}

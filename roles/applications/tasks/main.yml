@@ -34,6 +34,11 @@
   when: applications_pinta | bool
   tags: [pinta]
 
+- name: Install AFFiNE
+  ansible.builtin.import_tasks: affine.yml
+  when: applications_affine | bool
+  tags: [affine]
+
 # The package's install script would add its own repository entry
 # (beekeeper-studio-app.list) and key with apt-key, but Ubuntu 26.04 has
 # no apt-key, so this entry is the only one. Do not name it
