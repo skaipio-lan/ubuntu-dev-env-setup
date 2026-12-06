@@ -178,6 +178,7 @@ The `applications` role (`install_applications`, tag `applications`) installs de
 | T3 Code | `applications_t3code` | `t3code` | Official `.deb` from GitHub releases, checksum-verified, then updates itself |
 | Pinta | `applications_pinta` | `pinta` | Snap Store, linked from Pinta's README, updated by snapd |
 | AFFiNE | `applications_affine` | `affine` | Official `.deb` from GitHub releases (x86_64 only), checksum-verified |
+| LibreOffice | `applications_libreoffice` | `libreoffice` | Ubuntu archive, updated by APT |
 
 **Zed** is installed the same way as Zed's official install script: unpacked into `~/.local/zed.app`, with a `zed` command in `~/.local/bin` and a desktop entry in `~/.local/share/applications`. Ansible downloads it only when it is missing; after that Zed updates itself. An existing install made with the official script is adopted as is. The download is verified by HTTPS only, the same as the official script.
 
@@ -209,6 +210,8 @@ Set `applications_ghostty_default: false` to install Ghostty without changing th
 **Pinta** is a simple image editor. It is no longer in the Ubuntu archive, and its GitHub releases have no Linux packages, so it is installed from the Snap Store package that Pinta's README links (Flathub is the other option it lists). The snap is published by a community packager rather than a verified account; snapd keeps it updated. `applications_pinta_channel` is `latest/stable` (Pinta 3); `gtk3/stable` has Pinta 2. The channel applies to new installs only.
 
 **AFFiNE** is a knowledge base combining documents, whiteboards, and databases. It is installed from the official `.deb` on GitHub, verified against `applications_affine_sha256`, when it is missing or older than `applications_affine_version`; a newer installed version is never downgraded. AFFiNE publishes the `.deb` only for x86_64, so the run stops on other architectures unless `applications_affine` is false. To raise the version, run `scripts/affine-latest-release.sh`, review the release notes, and paste its output into `roles/applications/defaults/main.yml`. Beta and canary pre-releases are not used. Workspaces and any AFFiNE Cloud sign-in stay in the app and are never managed here.
+
+**LibreOffice** is installed from the Ubuntu archive: the whole suite (Writer, Calc, Impress, Draw, Math, and Base) with GNOME and GTK 4 integration, listed in `applications_libreoffice_packages`. Recommended packages are skipped; they would add a Java runtime and dozens of other packages. The list adds the Carlito, Caladea, and Liberation fonts, which have the same metrics as Calibri, Cambria, Arial, Times New Roman, and Courier New, so Microsoft Office documents keep their layout.
 
 **Ferdium** is installed from the official `.deb` on GitHub, pinned to `applications_ferdium_version` and verified against `applications_ferdium_sha256` in `roles/applications/defaults/main.yml`. The download goes to a temporary directory and is deleted after installation. It does not update itself, and Ferdium shows untrusted web content, so keep it current:
 
