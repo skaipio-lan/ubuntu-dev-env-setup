@@ -36,6 +36,10 @@
       when: install_docker | default(false) | bool
       tags: [docker]
 
+    - role: tailscale
+      when: install_tailscale | default(false) | bool
+      tags: [tailscale]
+
     - role: applications
       when: install_applications | default(false) | bool
       tags: [applications]

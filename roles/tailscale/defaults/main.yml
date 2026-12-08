@@ -1,0 +1,11 @@
+---
+# Tailscale from its official APT repository, the same one
+# https://tailscale.com/install.sh adds, updated by APT. The repository has
+# one suite per Ubuntu release. Tailscale does not publish the key
+# fingerprint; this is the fingerprint the key had when it was added here
+# (key created 2020-02-25, no expiry).
+tailscale_repo_url: https://pkgs.tailscale.com/stable/ubuntu
+tailscale_gpg_url: "{{ tailscale_repo_url }}/{{ ansible_facts.distribution_release }}.noarmor.gpg"
+tailscale_gpg_fingerprints:
+  - 2596A99EAAB33821893C0A79458CA832957F5868
+tailscale_keyring: /etc/apt/keyrings/tailscale.gpg

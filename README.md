@@ -169,6 +169,18 @@ docker run --rm hello-world
 docker compose version
 ```
 
+## Tailscale
+
+The `tailscale` role (`install_tailscale`, tag `tailscale`) installs [Tailscale](https://tailscale.com) from Tailscale's official APT repository, the same one its install script (`https://tailscale.com/install.sh`) adds, and APT keeps it updated. The repository is the one for the running Ubuntu release. The role uses the `apt_repository` helper role (see [Third-party APT repositories](#third-party-apt-repositories)), so the keyring in `/etc/apt/keyrings/tailscale.gpg` must contain the fingerprint in `tailscale_gpg_fingerprints`. Tailscale does not publish that fingerprint, so it is the one the key had when it was added here; if the check ever fails, find out why before replacing it. The install script's `tailscale-archive-keyring` package is not installed. The role also keeps the `tailscaled` service enabled and running.
+
+The role does not sign in or handle auth keys. After the first install, connect this machine to your tailnet:
+
+```bash
+sudo tailscale up
+```
+
+To run `tailscale` commands without `sudo`, run `sudo tailscale set --operator=$USER` once.
+
 ## Applications
 
 The `applications` role (`install_applications`, tag `applications`) installs desktop applications for your user. Each application has its own switch and tag.
