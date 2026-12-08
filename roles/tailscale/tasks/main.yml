@@ -1,0 +1,30 @@
+---
+# install.sh also installs tailscale-archive-keyring, which keeps a keyring
+# in /usr/share/keyrings. It is left out: this repository entry uses the
+# pinned keyring in /etc/apt/keyrings instead.
+- name: Install Tailscale
+  ansible.builtin.import_role:
+    name: apt_repository
+  vars:
+    apt_repository_name: tailscale
+    apt_repository_uri: "{{ tailscale_repo_url }}"
+    apt_repository_suite: "{{ ansible_facts.distribution_release }}"
+    apt_repository_components: [main]
+    apt_repository_key_url: "{{ tailscale_gpg_url }}"
+    apt_repository_keyring: "{{ tailscale_keyring }}"
+    apt_repository_fingerprints: "{{ tailscale_gpg_fingerprints }}"
+    apt_repository_packages: [tailscale]
+
+- name: Gather installed package facts
+  ansible.builtin.package_facts:
+
+# The package enables tailscaled itself; this keeps it that way. In check
+# mode on a first run the package is not really installed, so this is
+# skipped. Signing in (tailscale up) is left to the user.
+- name: Ensure the Tailscale daemon is enabled and running
+  become: true
+  ansible.builtin.systemd_service:
+    name: tailscaled
+    enabled: true
+    state: started
+  when: "'tailscale' in ansible_facts.packages or not ansible_check_mode"
