@@ -4,6 +4,7 @@
 base_packages:
   - build-essential  # C/C++ compilers, make, and libc headers
   - ca-certificates
+  - cmake  # cross-platform build system generator
   - curl
   - default-jdk  # Java (OpenJDK), including the runtime
   - git
