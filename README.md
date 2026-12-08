@@ -128,6 +128,10 @@ The `development` role installs [rustup](https://rustup.rs) for your user when `
 - `~/.zshrc` sources `~/.cargo/env`, which puts `~/.cargo/bin` on `PATH`. That directory holds rustup, cargo, rustc, and anything installed with `cargo install`. Open a new terminal, or rerun with `--tags shell`, after the first install.
 - The role installs `build-essential` (rustc needs the system linker), `pkg-config`, and `libssl-dev`, which crates such as `openssl-sys` need.
 
+### D2
+
+The `development` role installs [D2](https://d2lang.com) (`d2`), a language that turns text descriptions into diagrams, when `development_d2` is true (tag `d2`). It is installed from the official `.deb` on GitHub, one of the methods in D2's install guide, verified against `development_d2_sha256`, when it is missing or older than `development_d2_version`; a newer installed version is never downgraded. The package puts `d2` in `/usr/bin` and adds a man page (`man d2`). D2 does not update itself, so to update it run `scripts/d2-latest-release.sh`, review the release notes, paste its output into `roles/development/defaults/main.yml`, and run `./setup.sh --tags d2`. Remove it with `sudo apt remove d2`.
+
 ### GitHub CLI, Azure CLI, and kubectl
 
 The `development` role installs these CLIs from their vendors' official APT repositories, so APT updates them with the rest of the system:

@@ -29,6 +29,11 @@
   when: development_rust | bool
   tags: [rust]
 
+- name: Install D2
+  ansible.builtin.import_tasks: d2.yml
+  when: development_d2 | bool
+  tags: [d2]
+
 - name: Set up the GitHub CLI
   ansible.builtin.import_role:
     name: apt_repository

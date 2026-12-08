@@ -1,0 +1,46 @@
+---
+- name: Gather installed package facts
+  ansible.builtin.package_facts:
+
+# Install when missing or older than development_d2_version. A newer
+# installed version is left alone rather than downgraded.
+- name: Decide whether D2 needs installing
+  ansible.builtin.set_fact:
+    development_d2_needs_install: >-
+      {{ 'd2' not in ansible_facts.packages
+         or ansible_facts.packages['d2'][0].version is version(development_d2_version, '<') }}
+
+# apt cannot install from a .deb that check mode never downloaded.
+- name: Note that D2 would be installed
+  ansible.builtin.debug:
+    msg: D2 {{ development_d2_version }} would be downloaded, verified, and installed.
+  when: development_d2_needs_install | bool and ansible_check_mode
+
+- name: Download, verify, and install D2
+  when: development_d2_needs_install | bool and not ansible_check_mode
+  block:
+    - name: Create a temporary download directory
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: d2
+      register: development_d2_tmp
+
+    - name: Download the D2 package and verify its checksum
+      ansible.builtin.get_url:
+        url: "{{ development_d2_deb_url }}"
+        dest: "{{ development_d2_tmp.path }}/d2.deb"
+        checksum: "sha256:{{ development_d2_sha256[development_d2_arch] }}"
+        mode: "0644"
+
+    - name: Ensure D2 is installed
+      become: true
+      ansible.builtin.apt:
+        deb: "{{ development_d2_tmp.path }}/d2.deb"
+        fail_on_autoremove: true
+
+  always:
+    - name: Remove the temporary download directory
+      ansible.builtin.file:
+        path: "{{ development_d2_tmp.path }}"
+        state: absent
+      when: development_d2_tmp.path is defined
