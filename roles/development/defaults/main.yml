@@ -11,6 +11,7 @@ development_github_cli: true
 development_azure_cli: true
 development_kubectl: true
 development_neovim: true
+development_d2: true
 
 # Neovim from the Ubuntu archive (universe), installed system-wide in
 # /usr/bin so every user on the machine can run nvim. APT updates it.
@@ -131,3 +132,21 @@ development_kubectl_gpg_url: "{{ development_kubectl_repo_url }}Release.key"
 development_kubectl_gpg_fingerprints:
   - DE15B14486CD377B9E876E1A234654DA9A296436
 development_kubectl_keyring: /etc/apt/keyrings/kubernetes-apt-keyring.asc
+
+# D2 (https://d2lang.com), a diagram scripting language, from the official
+# .deb on GitHub, verified by SHA-256. D2 does not update itself; this
+# version is the minimum installed, and a newer installed version is not
+# downgraded. To raise it, run scripts/d2-latest-release.sh and paste its
+# output here.
+development_d2_version: "0.10.1"
+development_d2_sha256:
+  amd64: 592dfc3621fc726553ca825da5ae2b78c5a7d525a19abd2858997378d6bf2dd1
+  arm64: 3ff99e518ac38bb0d90eed29dbc4cea82c5abbf62ec7ad9990d1e2db2a97ae8c
+development_d2_arch_map:
+  x86_64: amd64
+  aarch64: arm64
+development_d2_arch: "{{ development_d2_arch_map[ansible_facts.architecture] }}"
+development_d2_release_base: https://github.com/d2lang/d2/releases/download
+development_d2_deb_url: >-
+  {{ development_d2_release_base ~ '/v' ~ development_d2_version
+     ~ '/d2_' ~ development_d2_version ~ '_' ~ development_d2_arch ~ '.deb' }}
