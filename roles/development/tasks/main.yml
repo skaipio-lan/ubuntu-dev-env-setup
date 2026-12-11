@@ -76,6 +76,11 @@
   when: development_azure_cli | bool
   tags: [az]
 
+- name: Install Bicep with the Azure CLI
+  ansible.builtin.import_tasks: bicep.yml
+  when: development_azure_cli | bool and development_bicep | bool
+  tags: [bicep]
+
 - name: Set up kubectl
   ansible.builtin.import_role:
     name: apt_repository

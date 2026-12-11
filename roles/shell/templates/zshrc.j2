@@ -12,8 +12,8 @@ zstyle ':omz:update' mode reminder
 
 source "$ZSH/oh-my-zsh.sh"
 
-# pyenv, nvm, and rustup are installed by the development role. Each block does
-# nothing when the tool is absent.
+# pyenv, nvm, rustup, and Bicep are installed by the development role. Each
+# block does nothing when the tool is absent.
 export PYENV_ROOT="$HOME/.pyenv"
 if [[ -x $PYENV_ROOT/bin/pyenv ]]; then
   path=("$PYENV_ROOT/bin" $path)
@@ -25,5 +25,9 @@ export NVM_DIR="$HOME/.nvm"
 
 # Adds ~/.cargo/bin (rustup, cargo, and `cargo install` binaries) to PATH.
 [[ -r $HOME/.cargo/env ]] && source "$HOME/.cargo/env"
+
+# Bicep, installed by `az bicep install`. Appended so it never shadows
+# system commands.
+[[ -d $HOME/.azure/bin ]] && path+=("$HOME/.azure/bin")
 
 [[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
