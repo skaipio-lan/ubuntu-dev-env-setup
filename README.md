@@ -152,6 +152,12 @@ The Oh My Zsh `kubectl` plugin is enabled in the `shell` role's default plugin l
 
 gh extensions listed in `development_github_cli_extensions` are installed for your user, in `~/.local/share/gh/extensions`, when missing. By default this is [`github/gh-stack`](https://github.com/github/gh-stack), which adds `gh stack` for stacked pull requests. Installing does not need `gh auth login`. Ansible does not update extensions; run `gh extension upgrade --all`. Removing an entry from the list does not uninstall it; run `gh extension remove <name>`.
 
+### Bicep
+
+The `development` role installs [Bicep](https://learn.microsoft.com/azure/azure-resource-manager/bicep/overview) when both `development_azure_cli` and `development_bicep` are true (tag `bicep`). It runs `az bicep install`, Microsoft's recommended method for Azure CLI users, which downloads the latest release for your user to `~/.azure/bin/bicep`. The role skips this when that file already exists, so it does not update Bicep; run `az bicep upgrade`, which `az` also suggests when a newer version is out. `az bicep build`, `az bicep lint`, and `az deployment` with a `.bicep` file use the same copy.
+
+`~/.zshrc` appends `~/.azure/bin` to `PATH` when the directory exists, so `bicep` also works on its own. Open a new terminal, or rerun with `--tags shell`, after the first install. Remove Bicep with `az bicep uninstall`.
+
 ## Docker
 
 The `docker` role (`install_docker`, tag `docker`) installs Docker Engine, Buildx, and the Compose plugin (`docker compose`) from Docker's official APT repository, enables the `docker` and `containerd` services, and adds you to the `docker` group.

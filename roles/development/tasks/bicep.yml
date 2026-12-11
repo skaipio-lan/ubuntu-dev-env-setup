@@ -1,0 +1,8 @@
+---
+# Bicep through the Azure CLI, which downloads the latest release to
+# ~/.azure/bin/bicep for this user. Update with `az bicep upgrade`; az
+# warns when a newer version is out.
+- name: Ensure Bicep is installed for the Azure CLI
+  ansible.builtin.command:
+    argv: [az, bicep, install]
+    creates: "{{ development_bicep_path }}"

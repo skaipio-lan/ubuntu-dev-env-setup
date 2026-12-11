@@ -12,6 +12,7 @@ development_azure_cli: true
 development_kubectl: true
 development_neovim: true
 development_d2: true
+development_bicep: true
 
 # Neovim from the Ubuntu archive (universe), installed system-wide in
 # /usr/bin so every user on the machine can run nvim. APT updates it.
@@ -118,6 +119,11 @@ development_azure_cli_gpg_url: https://packages.microsoft.com/keys/microsoft.asc
 development_azure_cli_gpg_fingerprints:
   - BC528686B50D79E339D3721CEB3E94ADBE1229CF
 development_azure_cli_keyring: /etc/apt/keyrings/microsoft.asc
+
+# Bicep (https://learn.microsoft.com/azure/azure-resource-manager/bicep/install),
+# installed with `az bicep install` when the Azure CLI is enabled. This is the
+# file az installs; the shell role puts its directory on PATH.
+development_bicep_path: "{{ ansible_facts.user_dir }}/.azure/bin/bicep"
 
 # kubectl from the Kubernetes project's APT repository
 # (https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/). There is
