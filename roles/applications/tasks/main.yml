@@ -49,6 +49,11 @@
   when: applications_espanso | bool
   tags: [espanso]
 
+- name: Install Google Chrome
+  ansible.builtin.import_tasks: chrome.yml
+  when: applications_chrome | bool
+  tags: [chrome]
+
 # The package's install script would add its own repository entry
 # (beekeeper-studio-app.list) and key with apt-key, but Ubuntu 26.04 has
 # no apt-key, so this entry is the only one. Do not name it

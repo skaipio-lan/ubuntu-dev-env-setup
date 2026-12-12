@@ -1,0 +1,39 @@
+---
+# Chrome's postinst and its daily cron job would otherwise write their own
+# google-chrome.sources, signed by a keyring the package keeps in
+# /usr/share/keyrings. APT refuses two entries for the same repository with
+# different Signed-By values, so they are told not to; the role's entry,
+# with its pinned key, is the only one.
+- name: Ensure the Chrome package does not add its own repository entry
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/default/google-chrome
+    content: |
+      # Managed by Ansible. The repository entry is google-chrome-stable.sources.
+      repo_add_once="false"
+      repo_reenable_on_distupgrade="false"
+    owner: root
+    group: root
+    mode: "0644"
+
+# Entries written by an earlier install of the package, outside this role.
+- name: Ensure repository entries written by the Chrome package are removed
+  become: true
+  ansible.builtin.file:
+    path: "/etc/apt/sources.list.d/{{ item }}"
+    state: absent
+  loop: [google-chrome.sources, google-chrome.list]
+
+- name: Install Google Chrome
+  ansible.builtin.import_role:
+    name: apt_repository
+  vars:
+    apt_repository_name: google-chrome-stable
+    apt_repository_uri: "{{ applications_chrome_repo_url }}"
+    apt_repository_suite: stable
+    apt_repository_components: [main]
+    apt_repository_key_url: "{{ applications_chrome_gpg_url }}"
+    apt_repository_key_refresh: true
+    apt_repository_keyring: "{{ applications_chrome_keyring }}"
+    apt_repository_fingerprints: "{{ applications_chrome_gpg_fingerprints }}"
+    apt_repository_packages: [google-chrome-stable]
