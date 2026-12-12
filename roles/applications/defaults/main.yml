@@ -11,6 +11,7 @@ applications_pinta: true
 applications_affine: true
 applications_libreoffice: true
 applications_espanso: true
+applications_chrome: true
 
 # Zed is installed the same way as the official install script
 # (https://zed.dev/install.sh): the stable tarball is unpacked into
@@ -162,3 +163,15 @@ applications_espanso_release_base: https://github.com/espanso/espanso/releases/d
 applications_espanso_deb_url: >-
   {{ applications_espanso_release_base ~ '/v' ~ applications_espanso_version
      ~ '/espanso-debian-' ~ applications_espanso_variant ~ '-amd64.deb' }}
+
+# Google Chrome (stable) from Google's APT repository, the one the package
+# itself configures, updated by APT. Google adds a new signing subkey to the
+# key every year, so the key is downloaded on every run and must still carry
+# the primary key below (Google Inc. Linux Packages Signing Authority,
+# created 2016-04-12), the fingerprint Google publishes at
+# https://www.google.com/linuxrepositories/.
+applications_chrome_repo_url: https://dl.google.com/linux/chrome-stable/deb/
+applications_chrome_gpg_url: https://dl.google.com/linux/linux_signing_key.pub
+applications_chrome_gpg_fingerprints:
+  - EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
+applications_chrome_keyring: /etc/apt/keyrings/google-chrome.asc

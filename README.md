@@ -204,6 +204,7 @@ The `applications` role (`install_applications`, tag `applications`) installs de
 | AFFiNE | `applications_affine` | `affine` | Official `.deb` from GitHub releases (x86_64 only), checksum-verified |
 | LibreOffice | `applications_libreoffice` | `libreoffice` | Ubuntu archive, updated by APT |
 | espanso | `applications_espanso` | `espanso` | Official `.deb` from GitHub releases (x86_64 only), pinned and checksum-verified |
+| Google Chrome | `applications_chrome` | `chrome` | Official APT repository (dl.google.com), updated by APT |
 
 **Zed** is installed the same way as Zed's official install script: unpacked into `~/.local/zed.app`, with a `zed` command in `~/.local/bin` and a desktop entry in `~/.local/share/applications`. Ansible downloads it only when it is missing; after that Zed updates itself. An existing install made with the official script is adopted as is. The download is verified by HTTPS only, the same as the official script.
 
@@ -244,6 +245,8 @@ Set `applications_ghostty_default: false` to install Ghostty without changing th
 - The Wayland build reads keyboard input directly from `/dev/input`, so `/usr/bin/espanso` has the `cap_dac_override` capability in its permitted set, as espanso's instructions require. The role checks it on every run. espanso's Wayland support is marked experimental; on GNOME, expansions that go through the clipboard cause a brief flicker.
 - The role registers espanso as a systemd user service, so it starts at login. After the first install, run `espanso start` or log in again.
 - On Wayland, espanso cannot detect the keyboard layout. For a layout other than US English, set `keyboard_layout` in `~/.config/espanso/config/default.yml`. Snippets and configuration in `~/.config/espanso` are your own and are never managed here. After connecting a new keyboard, run `espanso restart`.
+
+**Google Chrome** (stable) is installed from Google's APT repository through the `apt_repository` helper role. Google adds a new signing subkey every year, so the key is downloaded on every run and must still contain the primary key fingerprint in `applications_chrome_gpg_fingerprints`, which Google publishes at [google.com/linuxrepositories](https://www.google.com/linuxrepositories/). The package would otherwise write its own `google-chrome.sources` with a separate keyring, which APT rejects alongside the role's entry, so the role sets `repo_add_once="false"` in `/etc/default/google-chrome` and removes any entry an earlier install wrote. Sign-ins and sync stay in Chrome and are never managed here.
 
 **Ferdium** is installed from the official `.deb` on GitHub, pinned to `applications_ferdium_version` and verified against `applications_ferdium_sha256` in `roles/applications/defaults/main.yml`. The download goes to a temporary directory and is deleted after installation. It does not update itself, and Ferdium shows untrusted web content, so keep it current:
 
