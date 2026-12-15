@@ -7,6 +7,7 @@ development_packages:
 development_python: true
 development_node: true
 development_rust: true
+development_wasm_pack: true
 development_github_cli: true
 development_azure_cli: true
 development_kubectl: true
