@@ -1,0 +1,13 @@
+---
+# wasm-pack (https://github.com/drager/wasm-pack), built from crates.io with
+# the rustup toolchain into ~/.cargo/bin. --locked uses the dependency
+# versions it was released with. wasm-pack adds the wasm32-unknown-unknown
+# target itself when a build needs it. Update with
+# `cargo install wasm-pack --locked`.
+- name: Ensure wasm-pack is installed
+  ansible.builtin.command:
+    argv: ["{{ development_cargo_home }}/bin/cargo", install, wasm-pack, --locked]
+    creates: "{{ development_cargo_home }}/bin/wasm-pack"
+  environment:
+    RUSTUP_HOME: "{{ development_rustup_home }}"
+    CARGO_HOME: "{{ development_cargo_home }}"
