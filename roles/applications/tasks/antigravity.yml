@@ -1,0 +1,160 @@
+---
+# Google publishes no checksum for the tarball, so the pinned SHA-256 is
+# only checked against what a reviewed download produced.
+- name: Check that a checksum is pinned for this architecture
+  ansible.builtin.assert:
+    that: applications_antigravity_arch in applications_antigravity_sha256
+    fail_msg: >-
+      No SHA-256 is pinned for the Antigravity {{ applications_antigravity_arch }}
+      tarball. Add it to applications_antigravity_sha256, or set
+      applications_antigravity: false.
+    quiet: true
+
+- name: Check whether this Antigravity version is installed
+  ansible.builtin.stat:
+    path: "{{ applications_antigravity_version_dir }}/antigravity-app"
+  register: applications_antigravity_installed
+
+- name: Note that Antigravity would be installed
+  ansible.builtin.debug:
+    msg: Antigravity {{ applications_antigravity_version }} would be downloaded, verified, and unpacked.
+  when: not applications_antigravity_installed.stat.exists and ansible_check_mode
+
+- name: Download, verify, and unpack Antigravity
+  when: not applications_antigravity_installed.stat.exists and not ansible_check_mode
+  block:
+    - name: Create a temporary download directory
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: antigravity
+      register: applications_antigravity_tmp
+
+    - name: Download the Antigravity tarball and verify its checksum
+      ansible.builtin.get_url:
+        url: "{{ applications_antigravity_tarball_url }}"
+        dest: "{{ applications_antigravity_tmp.path }}/Antigravity.tar.gz"
+        checksum: "sha256:{{ applications_antigravity_sha256[applications_antigravity_arch] }}"
+        mode: "0644"
+
+    - name: Ensure the Antigravity version directory exists
+      become: true
+      ansible.builtin.file:
+        path: "{{ applications_antigravity_version_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    # The archive holds one top-level directory (Antigravity-x64), dropped
+    # so the app sits directly in the version directory.
+    - name: Unpack Antigravity
+      become: true
+      ansible.builtin.unarchive:
+        src: "{{ applications_antigravity_tmp.path }}/Antigravity.tar.gz"
+        dest: "{{ applications_antigravity_version_dir }}"
+        remote_src: true
+        extra_opts: [--strip-components=1]
+        owner: root
+        group: root
+
+  always:
+    - name: Remove the temporary download directory
+      ansible.builtin.file:
+        path: "{{ applications_antigravity_tmp.path }}"
+        state: absent
+      when: applications_antigravity_tmp.path is defined
+
+# Ubuntu's AppArmor blocks the unprivileged user namespaces Electron uses
+# for its sandbox, so Chromium falls back to its setuid helper, which must
+# be owned by root with mode 4755, as the .deb packages of Electron apps set it.
+- name: Ensure the Antigravity sandbox helper is setuid root
+  become: true
+  ansible.builtin.file:
+    path: "{{ applications_antigravity_version_dir }}/chrome-sandbox"
+    owner: root
+    group: root
+    mode: "4755"
+  when: not ansible_check_mode or applications_antigravity_installed.stat.exists
+
+- name: Ensure Antigravity points at the configured version
+  become: true
+  ansible.builtin.file:
+    src: "{{ applications_antigravity_version }}"
+    dest: "{{ applications_antigravity_install_dir }}/current"
+    state: link
+    force: "{{ ansible_check_mode }}"
+
+- name: Find older Antigravity versions
+  ansible.builtin.find:
+    paths: "{{ applications_antigravity_install_dir }}"
+    file_type: directory
+    excludes: ["{{ applications_antigravity_version }}"]
+  register: applications_antigravity_old_versions
+
+- name: Ensure older Antigravity versions are removed
+  become: true
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ applications_antigravity_old_versions.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+
+- name: Ensure the antigravity-app command is on PATH
+  become: true
+  ansible.builtin.file:
+    src: "{{ applications_antigravity_install_dir }}/current/antigravity-app"
+    dest: /usr/local/bin/antigravity-app
+    state: link
+    force: "{{ ansible_check_mode }}"
+
+# The tarball has only a Windows .ico; it holds a 256x256 PNG, which is
+# copied out for the desktop entry.
+- name: Extract the Antigravity icon
+  become: true
+  ansible.builtin.command:
+    argv:
+      - python3
+      - -I
+      - -c
+      - |
+        import struct, sys
+        data = open(sys.argv[1], "rb").read()
+        count = struct.unpack_from("<H", data, 4)[0]
+        entries = [struct.unpack_from("<BBBBHHII", data, 6 + 16 * i) for i in range(count)]
+        best = max(entries, key=lambda e: (e[0] or 256))
+        png = data[best[7]:best[7] + best[6]]
+        if not png.startswith(b"\x89PNG"):
+            sys.exit("largest icon is not PNG data")
+        open(sys.argv[2], "wb").write(png)
+      - "{{ applications_antigravity_version_dir }}/resources/app.asar.unpacked/icon.ico"
+      - "{{ applications_antigravity_version_dir }}/antigravity.png"
+    creates: "{{ applications_antigravity_version_dir }}/antigravity.png"
+
+- name: Ensure the local applications directory exists
+  become: true
+  ansible.builtin.file:
+    path: /usr/local/share/applications
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# Named after the app's desktopName, so GNOME matches its windows to this
+# entry and shows the icon in the dock.
+- name: Ensure the Antigravity desktop entry is installed
+  become: true
+  ansible.builtin.copy:
+    dest: /usr/local/share/applications/antigravity-app.desktop
+    content: |
+      [Desktop Entry]
+      Type=Application
+      Name=Antigravity
+      Comment=Agent-first development from Google
+      Exec={{ applications_antigravity_install_dir }}/current/antigravity-app %U
+      Icon={{ applications_antigravity_install_dir }}/current/antigravity.png
+      Terminal=false
+      Categories=Development;
+    owner: root
+    group: root
+    mode: "0644"

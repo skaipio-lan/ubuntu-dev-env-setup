@@ -54,6 +54,11 @@
   when: applications_chrome | bool
   tags: [chrome]
 
+- name: Install Antigravity
+  ansible.builtin.import_tasks: antigravity.yml
+  when: applications_antigravity | bool
+  tags: [antigravity]
+
 # The package's install script would add its own repository entry
 # (beekeeper-studio-app.list) and key with apt-key, but Ubuntu 26.04 has
 # no apt-key, so this entry is the only one. Do not name it
