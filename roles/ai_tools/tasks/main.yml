@@ -30,6 +30,20 @@
   when: ai_tools_codex | bool
   tags: [codex]
 
+- name: Install the Antigravity CLI
+  ansible.builtin.include_tasks:
+    file: install.yml
+    apply:
+      tags: [agy]
+  vars:
+    tool_name: Antigravity CLI
+    tool_command: agy
+    tool_installer_url: "{{ ai_tools_agy_installer_url }}"
+    tool_installer_shell: bash
+    tool_environment: {}
+  when: ai_tools_agy | bool
+  tags: [agy]
+
 # The package's own install script would register the same repository; it
 # skips that when another APT source already points at it.
 - name: Install Claude Desktop

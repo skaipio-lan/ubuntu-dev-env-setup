@@ -2,15 +2,19 @@
 # Per-tool switches. Each tool has its own tag as well.
 ai_tools_claude: true
 ai_tools_codex: true
+ai_tools_agy: true
 ai_tools_claude_desktop: true
 ai_tools_chatgpt_desktop: true
 
-# Both tools are installed with their official install scripts, only when
-# the command is missing. After that each tool updates itself.
+# The command-line tools are installed with their official install
+# scripts, only when the command is missing. After that each tool updates
+# itself.
 ai_tools_bin_dir: "{{ ansible_facts.user_dir }}/.local/bin"
 
 ai_tools_claude_installer_url: https://claude.ai/install.sh
 ai_tools_codex_installer_url: https://chatgpt.com/codex/install.sh
+# Google Antigravity CLI (agy), https://antigravity.google/download/linux.
+ai_tools_agy_installer_url: https://antigravity.google/cli/install.sh
 
 # Claude Desktop (beta) from Anthropic's APT repository
 # (https://code.claude.com/docs/en/desktop-linux).
