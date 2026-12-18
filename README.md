@@ -273,8 +273,9 @@ The `ai_tools` role (`install_ai_tools`, tag `ai_tools`) installs command-line A
 | --- | --- | --- | --- | --- |
 | Claude Code | `ai_tools_claude` | `claude` | `claude` | `https://claude.ai/install.sh` |
 | Codex | `ai_tools_codex` | `codex` | `codex` | `https://chatgpt.com/codex/install.sh` |
+| Antigravity CLI | `ai_tools_agy` | `agy` | `agy` | `https://antigravity.google/cli/install.sh` |
 
-Each tool is installed with its official install script only when its command is missing from `~/.local/bin`; afterwards the tool updates itself. Both installers verify the SHA-256 checksum of the binary they download. The scripts themselves are fetched over HTTPS and deleted after use. They run with `~/.local/bin` on `PATH`, so they do not edit `~/.zshrc` or other startup files. The Codex installer runs with `NON_INTERACTIVE=1`, which skips its optional prompts.
+Each tool is installed with its official install script only when its command is missing from `~/.local/bin`; afterwards the tool updates itself. Each installer verifies the checksum of the binary it downloads (SHA-256 for Claude Code and Codex, SHA-512 from Google's release manifest for the Antigravity CLI). The scripts themselves are fetched over HTTPS and deleted after use. They run with `~/.local/bin` on `PATH`, so they do not edit `~/.zshrc` or other startup files. The Codex installer runs with `NON_INTERACTIVE=1`, which skips its optional prompts.
 
 ### Desktop apps
 
@@ -290,7 +291,7 @@ The `ai_tools` role also installs the official desktop apps from their vendors' 
 - Claude Desktop is installed with its recommended packages (QEMU, OVMF, and virtiofsd), and your user is added to the `kvm` group, so Cowork can run its virtual machine. Log out and back in afterwards. Set `ai_tools_claude_desktop_kvm_group: false` to skip the group.
 - OpenAI does not publish a download URL for the ChatGPT repository key, so the role installs a copy extracted from the package, `roles/apt_repository/files/chatgpt-archive-keyring.asc`. It is checked against the pinned fingerprint like the other keys.
 
-Log in to the command-line tools by running `claude` or `codex`, and to the desktop apps when you first open them. Credentials stay in `~/.claude` and `~/.codex` and are never managed by this repository. Copies that Zed downloads for its agent panel are separate and managed by Zed.
+Log in to the command-line tools by running `claude`, `codex`, or `agy`, and to the desktop apps when you first open them. Credentials stay in `~/.claude` and `~/.codex` and are never managed by this repository. Copies that Zed downloads for its agent panel are separate and managed by Zed.
 
 ## Third-party APT repositories
 
