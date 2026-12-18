@@ -12,6 +12,7 @@ applications_affine: true
 applications_libreoffice: true
 applications_espanso: true
 applications_chrome: true
+applications_antigravity: true
 
 # Zed is installed the same way as the official install script
 # (https://zed.dev/install.sh): the stable tarball is unpacked into
@@ -175,3 +176,24 @@ applications_chrome_gpg_url: https://dl.google.com/linux/linux_signing_key.pub
 applications_chrome_gpg_fingerprints:
   - EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
 applications_chrome_keyring: /etc/apt/keyrings/google-chrome.asc
+
+# Antigravity App (https://antigravity.google/download/linux), Google's
+# agent-first desktop app, from the official Linux tarball. Google publishes
+# no APT repository or checksum for it, and the tarball build does not update
+# itself, so the version is pinned here. Each version is unpacked into
+# /opt/antigravity/<version>, "current" points at it, and older versions are
+# removed. To update, copy the new tarball URL from the download page, check
+# its SHA-256 with sha256sum, and change all three values below.
+applications_antigravity_version: 2.42.0-6194469217894400
+applications_antigravity_sha256:
+  x64: 3d676365baf5620584ddd81e14f25b62d6886f8dd75305ec06d2827cbf8987b2
+applications_antigravity_arch_map:
+  x86_64: x64
+  aarch64: arm
+applications_antigravity_arch: "{{ applications_antigravity_arch_map[ansible_facts.architecture] }}"
+applications_antigravity_tarball_url: >-
+  {{ 'https://storage.googleapis.com/antigravity-public/antigravity-hub/'
+     ~ applications_antigravity_version ~ '/linux-' ~ applications_antigravity_arch
+     ~ '/Antigravity.tar.gz' }}
+applications_antigravity_install_dir: /opt/antigravity
+applications_antigravity_version_dir: "{{ applications_antigravity_install_dir }}/{{ applications_antigravity_version }}"
