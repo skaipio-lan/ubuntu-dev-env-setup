@@ -77,3 +77,8 @@
     apt_repository_packages: [beekeeper-studio]
   when: applications_beekeeper_studio | bool
   tags: [beekeeper-studio]
+
+- name: Install Paseo
+  ansible.builtin.import_tasks: paseo.yml
+  when: applications_paseo | bool
+  tags: [paseo]
