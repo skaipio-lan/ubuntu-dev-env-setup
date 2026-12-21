@@ -13,6 +13,7 @@ applications_libreoffice: true
 applications_espanso: true
 applications_chrome: true
 applications_antigravity: true
+applications_paseo: true
 
 # Zed is installed the same way as the official install script
 # (https://zed.dev/install.sh): the stable tarball is unpacked into
@@ -197,3 +198,15 @@ applications_antigravity_tarball_url: >-
      ~ '/Antigravity.tar.gz' }}
 applications_antigravity_install_dir: /opt/antigravity
 applications_antigravity_version_dir: "{{ applications_antigravity_install_dir }}/{{ applications_antigravity_version }}"
+
+# Paseo (https://github.com/getpaseo/paseo) from the official .deb on GitHub,
+# verified by SHA-256. Only x86_64 is published. This version is the minimum
+# installed; a newer installed version is not downgraded. To raise it, run
+# scripts/paseo-latest-release.sh and paste its output here.
+applications_paseo_version: "0.22.2"
+applications_paseo_sha256:
+  x86_64: ba5e6e2dba43b0c151e37c8a5f12726a3bbdd71b50049d691fca2060f6901f8b
+applications_paseo_release_base: https://github.com/getpaseo/paseo/releases/download
+applications_paseo_deb_url: >-
+  {{ applications_paseo_release_base ~ '/v' ~ applications_paseo_version
+     ~ '/Paseo-' ~ applications_paseo_version ~ '-amd64.deb' }}

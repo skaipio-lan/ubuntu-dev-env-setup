@@ -1,0 +1,55 @@
+---
+- name: Verify Paseo is available for this architecture
+  ansible.builtin.assert:
+    that: ansible_facts.architecture in applications_paseo_sha256
+    fail_msg: >-
+      Paseo publishes a .deb only for x86_64, not {{ ansible_facts.architecture }}.
+      Set applications_paseo: false to skip it.
+    quiet: true
+
+- name: Gather installed package facts
+  ansible.builtin.package_facts:
+
+# Install when missing or older than applications_paseo_version. A newer
+# installed version, for example one the app's updater installed, is left
+# alone rather than downgraded.
+- name: Decide whether Paseo needs installing
+  ansible.builtin.set_fact:
+    applications_paseo_needs_install: >-
+      {{ 'paseo' not in ansible_facts.packages
+         or ansible_facts.packages['paseo'][0].version is version(applications_paseo_version, '<') }}
+
+# apt cannot install from a .deb that check mode never downloaded.
+- name: Note that Paseo would be installed
+  ansible.builtin.debug:
+    msg: Paseo {{ applications_paseo_version }} would be downloaded, verified, and installed.
+  when: applications_paseo_needs_install | bool and ansible_check_mode
+
+- name: Download, verify, and install Paseo
+  when: applications_paseo_needs_install | bool and not ansible_check_mode
+  block:
+    - name: Create a temporary download directory
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: paseo
+      register: applications_paseo_tmp
+
+    - name: Download the Paseo package and verify its checksum
+      ansible.builtin.get_url:
+        url: "{{ applications_paseo_deb_url }}"
+        dest: "{{ applications_paseo_tmp.path }}/paseo.deb"
+        checksum: "sha256:{{ applications_paseo_sha256[ansible_facts.architecture] }}"
+        mode: "0644"
+
+    - name: Ensure Paseo is installed
+      become: true
+      ansible.builtin.apt:
+        deb: "{{ applications_paseo_tmp.path }}/paseo.deb"
+        fail_on_autoremove: true
+
+  always:
+    - name: Remove the temporary download directory
+      ansible.builtin.file:
+        path: "{{ applications_paseo_tmp.path }}"
+        state: absent
+      when: applications_paseo_tmp.path is defined
